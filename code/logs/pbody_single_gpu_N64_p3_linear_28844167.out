@@ -1,0 +1,32 @@
+host=node4202 python=/orcd/software/core/001/pkg/miniforge/24.3.0-0/bin/python
+Thu Nov 12 13:52:24 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 590.48.01              Driver Version: 590.48.01      CUDA Version: 13.1     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA L40S                    On  |   00000000:E1:00.0 Off |                    0 |
+| N/A   29C    P8             32W /  350W |       0MiB /  46068MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+[N64_p3_g1.1_gamma1.2_linear] index=-1 gamma_eff=1.2 beta=2000.0 iters=15000
+[langevin] iter      0  mse 5.4870e-01  E 4.2157e+03
+[langevin] iter   2000  mse 1.7131e-01  E 4.6111e+03
+[langevin] iter   4000  mse 3.8731e-02  E 5.0011e+03
+[langevin] iter   6000  mse 9.8336e-03  E 5.3438e+03
+[langevin] iter   8000  mse 1.1262e-03  E 5.6232e+03
+[langevin] iter  10000  mse 1.0143e-03  E 5.9104e+03
+[langevin] iter  12000  mse 1.0627e-03  E 6.1657e+03
+[langevin] iter  14000  mse 1.0522e-03  E 6.4180e+03
+[langevin] iter  14999  mse 5.5012e-04  E 6.5356e+03
+[N64_p3_g1.1_gamma1.2_linear] train_mse=5.5012e-04 test_mse=5.7563e-01 diverged=0 device=cuda run_seconds=284.87

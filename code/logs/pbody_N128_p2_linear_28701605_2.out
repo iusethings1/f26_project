@@ -1,0 +1,12 @@
+host=node1617 task=2 python=/orcd/software/core/001/pkg/miniforge/24.3.0-0/bin/python
+[N128_p2_g1.1_gamma0.6_linear] index=2 gamma_eff=0.6 beta=2000.0 iters=15000
+[langevin] iter      0  mse 3.6305e-01  E 5.3412e+02
+[langevin] iter   2000  mse 5.6027e-03  E 5.6837e+02
+[langevin] iter   4000  mse 3.6727e-04  E 5.7263e+02
+[langevin] iter   6000  mse 5.0243e-04  E 5.7472e+02
+[langevin] iter   8000  mse 3.3025e-04  E 5.7379e+02
+[langevin] iter  10000  mse 4.3601e-04  E 5.7290e+02
+[langevin] iter  12000  mse 8.9007e-04  E 5.7175e+02
+[langevin] iter  14000  mse 3.7892e-04  E 5.7147e+02
+[langevin] iter  14999  mse 9.2135e-04  E 5.7226e+02
+[N128_p2_g1.1_gamma0.6_linear] train_mse=9.2135e-04 test_mse=5.6202e-01 diverged=0
