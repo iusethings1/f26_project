@@ -1,0 +1,21 @@
+index=0  g=1.1  gamma_req=0.05  method=cold  status=converged  n_iter=7  action=-0.000001  cap_active_times=0  check=1
+index=1  g=1.1  gamma_req=0.15  method=cold  status=converged  n_iter=7  action=-0.000006  cap_active_times=0  check=1
+index=2  g=1.1  gamma_req=0.3  method=cold  status=converged  n_iter=7  action=-0.000022  cap_active_times=0  check=1
+index=3  g=1.1  gamma_req=0.5  method=cold  status=converged  n_iter=7  action=-0.000062  cap_active_times=0  check=1
+index=4  g=1.1  gamma_req=1.0  method=cold  status=converged  n_iter=7  action=-0.000250  cap_active_times=0  check=1
+index=5  g=1.5  gamma_req=0.05  method=cold  status=converged  n_iter=15  action=-0.000001  cap_active_times=0  check=1
+index=6  g=1.5  gamma_req=0.15  method=cold  status=converged  n_iter=14  action=-0.000006  cap_active_times=0  check=1
+index=7  g=1.5  gamma_req=0.3  method=cold  status=converged  n_iter=14  action=-0.000022  cap_active_times=0  check=1
+index=8  g=1.5  gamma_req=0.5  method=cold  status=converged  n_iter=14  action=-0.000062  cap_active_times=0  check=1
+index=9  g=1.5  gamma_req=1.0  method=cold  status=converged  n_iter=14  action=-0.000250  cap_active_times=0  check=1
+index=10  g=2.0  gamma_req=0.05  method=g-continuation  status=converged  n_iter=57  action=-0.086028  cap_active_times=1  check=0
+index=11  g=2.0  gamma_req=0.15  method=continuation  status=converged  n_iter=2  action=-0.086033  cap_active_times=1  check=0
+index=12  g=2.0  gamma_req=0.3  method=continuation  status=converged  n_iter=4  action=-0.086050  cap_active_times=1  check=0
+index=13  g=2.0  gamma_req=0.5  method=continuation  status=converged  n_iter=7  action=-0.086090  cap_active_times=1  check=0
+index=14  g=2.0  gamma_req=1.0  method=continuation  status=converged  n_iter=20  action=-0.086278  cap_active_times=1  check=0
+index=15  g=3.0  gamma_req=0.05  method=g-continuation  status=converged  n_iter=70  action=-0.536611  cap_active_times=1  check=0
+index=16  g=3.0  gamma_req=0.15  method=continuation  status=converged  n_iter=2  action=-0.536616  cap_active_times=1  check=0
+index=17  g=3.0  gamma_req=0.3  method=continuation  status=converged  n_iter=5  action=-0.536633  cap_active_times=1  check=0
+index=18  g=3.0  gamma_req=0.5  method=continuation  status=converged  n_iter=7  action=-0.536673  cap_active_times=1  check=0
+index=19  g=3.0  gamma_req=1.0  method=continuation  status=converged  n_iter=20  action=-0.536861  cap_active_times=1  check=0
+summary -> results/dmft_sweep_p=2/tiny_beta/summary.csv

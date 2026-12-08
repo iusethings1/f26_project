@@ -1,0 +1,9 @@
+p=3 g=1.1 gamma=0.05 via cold: max_iter n_iter=2000 good=False
+p=3 g=1.1 gamma=0.05 via g-down: max_iter n_iter=2342 good=False
+  -> still unsolved, keeping original
+p=3 g=1.1 gamma=0.15 via cold: converged n_iter=1929 good=True
+p=3 g=1.1 gamma=0.3 via gamma: converged n_iter=4443 good=True
+p=3 g=1.1 gamma=0.5 via gamma: converged n_iter=4290 good=True
+p=3 g=1.1 gamma=1.0 via gamma: max_iter n_iter=4171 good=False
+p=3 g=1.1 gamma=1.0 via g-down: converged n_iter=1575 good=True
+done results/dmft_sweep_p=3/big_beta

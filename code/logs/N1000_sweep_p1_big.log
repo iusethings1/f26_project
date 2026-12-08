@@ -1,0 +1,141 @@
+[big_beta] g=1.1 gamma=0.5 beta=2000.0 N=1000 seeds=3
+  [g=1.1 seed=0] it      0 data 6.4326e+01 |Th|^2/n 0.9997 a 0.196
+  [g=1.1 seed=0] it   2000 data 4.8207e-02 |Th|^2/n 1.0008 a 0.398
+  [g=1.1 seed=0] it   4000 data 2.1776e-02 |Th|^2/n 0.9999 a 0.392
+  [g=1.1 seed=0] it   6000 data 1.0226e-02 |Th|^2/n 1.0007 a 0.395
+  [g=1.1 seed=0] it   8000 data 1.2295e-02 |Th|^2/n 1.0010 a 0.397
+  [g=1.1 seed=0] it  10000 data 7.3610e-03 |Th|^2/n 1.0010 a 0.409
+  [g=1.1 seed=0] it  12000 data 6.7708e-03 |Th|^2/n 0.9992 a 0.404
+  [g=1.1 seed=0] it  14000 data 8.8033e-03 |Th|^2/n 0.9994 a 0.402
+  [g=1.1 seed=0] it  16000 data 7.5726e-03 |Th|^2/n 1.0007 a 0.412
+  [g=1.1 seed=0] it  18000 data 6.7681e-03 |Th|^2/n 1.0006 a 0.405
+  [g=1.1 seed=0] big_beta done in 201.1s
+  [g=1.1 seed=1] it      0 data 6.2059e+01 |Th|^2/n 1.0009 a 0.174
+  [g=1.1 seed=1] it   2000 data 5.9580e-02 |Th|^2/n 1.0024 a 0.394
+  [g=1.1 seed=1] it   4000 data 1.6136e-02 |Th|^2/n 1.0025 a 0.393
+  [g=1.1 seed=1] it   6000 data 1.5809e-02 |Th|^2/n 1.0029 a 0.389
+  [g=1.1 seed=1] it   8000 data 9.7032e-03 |Th|^2/n 1.0026 a 0.394
+  [g=1.1 seed=1] it  10000 data 9.4337e-03 |Th|^2/n 1.0024 a 0.386
+  [g=1.1 seed=1] it  12000 data 8.9684e-03 |Th|^2/n 1.0019 a 0.393
+  [g=1.1 seed=1] it  14000 data 1.1444e-02 |Th|^2/n 1.0028 a 0.397
+  [g=1.1 seed=1] it  16000 data 6.1609e-03 |Th|^2/n 1.0033 a 0.395
+  [g=1.1 seed=1] it  18000 data 6.8017e-03 |Th|^2/n 1.0031 a 0.402
+  [g=1.1 seed=1] big_beta done in 203.8s
+  [g=1.1 seed=2] it      0 data 6.3167e+01 |Th|^2/n 0.9978 a 0.174
+  [g=1.1 seed=2] it   2000 data 3.3409e-02 |Th|^2/n 0.9984 a 0.395
+  [g=1.1 seed=2] it   4000 data 1.3446e-02 |Th|^2/n 0.9990 a 0.396
+  [g=1.1 seed=2] it   6000 data 1.2195e-02 |Th|^2/n 0.9998 a 0.392
+  [g=1.1 seed=2] it   8000 data 1.1254e-02 |Th|^2/n 0.9995 a 0.402
+  [g=1.1 seed=2] it  10000 data 9.0035e-03 |Th|^2/n 1.0001 a 0.397
+  [g=1.1 seed=2] it  12000 data 9.1358e-03 |Th|^2/n 1.0004 a 0.395
+  [g=1.1 seed=2] it  14000 data 8.0265e-03 |Th|^2/n 1.0013 a 0.394
+  [g=1.1 seed=2] it  16000 data 9.8357e-03 |Th|^2/n 1.0020 a 0.405
+  [g=1.1 seed=2] it  18000 data 6.5294e-03 |Th|^2/n 1.0016 a 0.398
+  [g=1.1 seed=2] big_beta done in 218.6s
+  B=10000 equilibrated=False samples/seed=1000  |SE_seed(C)|_F/|C|_F=1.23e-02  |SE_batch(C)|_F/|C|_F=2.74e-03
+[big_beta] g=1.5 gamma=0.5 beta=2000.0 N=1000 seeds=3
+  [g=1.5 seed=0] it      0 data 6.5944e+01 |Th|^2/n 0.9997 a 0.213
+  [g=1.5 seed=0] it   2000 data 3.8909e-02 |Th|^2/n 1.0003 a 0.395
+  [g=1.5 seed=0] it   4000 data 1.8654e-02 |Th|^2/n 0.9994 a 0.381
+  [g=1.5 seed=0] it   6000 data 6.2001e-03 |Th|^2/n 1.0002 a 0.391
+  [g=1.5 seed=0] it   8000 data 1.0502e-02 |Th|^2/n 1.0006 a 0.389
+  [g=1.5 seed=0] it  10000 data 5.1647e-03 |Th|^2/n 1.0005 a 0.405
+  [g=1.5 seed=0] it  12000 data 5.5421e-03 |Th|^2/n 0.9988 a 0.397
+  [g=1.5 seed=0] it  14000 data 8.5137e-03 |Th|^2/n 0.9990 a 0.397
+  [g=1.5 seed=0] it  16000 data 6.0232e-03 |Th|^2/n 1.0003 a 0.405
+  [g=1.5 seed=0] it  18000 data 7.3916e-03 |Th|^2/n 1.0002 a 0.399
+  [g=1.5 seed=0] big_beta done in 217.0s
+  [g=1.5 seed=1] it      0 data 6.3301e+01 |Th|^2/n 1.0009 a 0.178
+  [g=1.5 seed=1] it   2000 data 3.5611e-02 |Th|^2/n 1.0019 a 0.387
+  [g=1.5 seed=1] it   4000 data 7.6100e-03 |Th|^2/n 1.0020 a 0.385
+  [g=1.5 seed=1] it   6000 data 1.3129e-02 |Th|^2/n 1.0025 a 0.381
+  [g=1.5 seed=1] it   8000 data 5.6849e-03 |Th|^2/n 1.0022 a 0.391
+  [g=1.5 seed=1] it  10000 data 6.5744e-03 |Th|^2/n 1.0020 a 0.384
+  [g=1.5 seed=1] it  12000 data 7.6144e-03 |Th|^2/n 1.0015 a 0.389
+  [g=1.5 seed=1] it  14000 data 7.7571e-03 |Th|^2/n 1.0024 a 0.396
+  [g=1.5 seed=1] it  16000 data 5.3387e-03 |Th|^2/n 1.0029 a 0.389
+  [g=1.5 seed=1] it  18000 data 4.9731e-03 |Th|^2/n 1.0028 a 0.398
+  [g=1.5 seed=1] big_beta done in 204.9s
+  [g=1.5 seed=2] it      0 data 6.5621e+01 |Th|^2/n 0.9978 a 0.182
+  [g=1.5 seed=2] it   2000 data 1.6472e-02 |Th|^2/n 0.9980 a 0.391
+  [g=1.5 seed=2] it   4000 data 8.0029e-03 |Th|^2/n 0.9986 a 0.393
+  [g=1.5 seed=2] it   6000 data 9.3238e-03 |Th|^2/n 0.9994 a 0.388
+  [g=1.5 seed=2] it   8000 data 7.2083e-03 |Th|^2/n 0.9992 a 0.397
+  [g=1.5 seed=2] it  10000 data 6.7758e-03 |Th|^2/n 0.9997 a 0.394
+  [g=1.5 seed=2] it  12000 data 7.4102e-03 |Th|^2/n 1.0000 a 0.392
+  [g=1.5 seed=2] it  14000 data 5.3082e-03 |Th|^2/n 1.0010 a 0.391
+  [g=1.5 seed=2] it  16000 data 6.3258e-03 |Th|^2/n 1.0016 a 0.402
+  [g=1.5 seed=2] it  18000 data 4.4104e-03 |Th|^2/n 1.0013 a 0.397
+  [g=1.5 seed=2] big_beta done in 158.4s
+  B=10000 equilibrated=False samples/seed=1000  |SE_seed(C)|_F/|C|_F=1.28e-02  |SE_batch(C)|_F/|C|_F=2.83e-03
+[big_beta] g=2.0 gamma=0.5 beta=2000.0 N=1000 seeds=3
+  [g=2.0 seed=0] it      0 data 6.6475e+01 |Th|^2/n 0.9997 a 0.201
+  [g=2.0 seed=0] it   2000 data 1.4274e-02 |Th|^2/n 1.0001 a 0.392
+  [g=2.0 seed=0] it   4000 data 8.5156e-03 |Th|^2/n 0.9992 a 0.378
+  [g=2.0 seed=0] it   6000 data 3.5016e-03 |Th|^2/n 1.0000 a 0.384
+  [g=2.0 seed=0] it   8000 data 8.7687e-03 |Th|^2/n 1.0003 a 0.386
+  [g=2.0 seed=0] it  10000 data 4.4320e-03 |Th|^2/n 1.0003 a 0.400
+  [g=2.0 seed=0] it  12000 data 5.8249e-03 |Th|^2/n 0.9986 a 0.392
+  [g=2.0 seed=0] it  14000 data 8.6808e-03 |Th|^2/n 0.9988 a 0.393
+  [g=2.0 seed=0] it  16000 data 5.9166e-03 |Th|^2/n 1.0001 a 0.401
+  [g=2.0 seed=0] it  18000 data 8.2186e-03 |Th|^2/n 1.0000 a 0.394
+  [g=2.0 seed=0] big_beta done in 156.4s
+  [g=2.0 seed=1] it      0 data 6.4360e+01 |Th|^2/n 1.0009 a 0.174
+  [g=2.0 seed=1] it   2000 data 1.3904e-02 |Th|^2/n 1.0018 a 0.386
+  [g=2.0 seed=1] it   4000 data 4.2942e-03 |Th|^2/n 1.0018 a 0.382
+  [g=2.0 seed=1] it   6000 data 1.0539e-02 |Th|^2/n 1.0023 a 0.380
+  [g=2.0 seed=1] it   8000 data 4.2456e-03 |Th|^2/n 1.0020 a 0.390
+  [g=2.0 seed=1] it  10000 data 6.5540e-03 |Th|^2/n 1.0018 a 0.384
+  [g=2.0 seed=1] it  12000 data 7.0575e-03 |Th|^2/n 1.0013 a 0.387
+  [g=2.0 seed=1] it  14000 data 5.5121e-03 |Th|^2/n 1.0022 a 0.397
+  [g=2.0 seed=1] it  16000 data 4.0274e-03 |Th|^2/n 1.0027 a 0.389
+  [g=2.0 seed=1] it  18000 data 3.7040e-03 |Th|^2/n 1.0026 a 0.398
+  [g=2.0 seed=1] big_beta done in 165.6s
+  [g=2.0 seed=2] it      0 data 6.6440e+01 |Th|^2/n 0.9978 a 0.172
+  [g=2.0 seed=2] it   2000 data 8.5692e-03 |Th|^2/n 0.9978 a 0.388
+  [g=2.0 seed=2] it   4000 data 4.4440e-03 |Th|^2/n 0.9984 a 0.391
+  [g=2.0 seed=2] it   6000 data 8.7762e-03 |Th|^2/n 0.9992 a 0.387
+  [g=2.0 seed=2] it   8000 data 6.4134e-03 |Th|^2/n 0.9990 a 0.394
+  [g=2.0 seed=2] it  10000 data 5.9679e-03 |Th|^2/n 0.9996 a 0.391
+  [g=2.0 seed=2] it  12000 data 6.9509e-03 |Th|^2/n 0.9998 a 0.391
+  [g=2.0 seed=2] it  14000 data 5.4484e-03 |Th|^2/n 1.0008 a 0.390
+  [g=2.0 seed=2] it  16000 data 4.4412e-03 |Th|^2/n 1.0014 a 0.400
+  [g=2.0 seed=2] it  18000 data 3.6644e-03 |Th|^2/n 1.0011 a 0.397
+  [g=2.0 seed=2] big_beta done in 170.3s
+  B=10000 equilibrated=False samples/seed=1000  |SE_seed(C)|_F/|C|_F=1.27e-02  |SE_batch(C)|_F/|C|_F=2.94e-03
+[big_beta] g=3.0 gamma=0.5 beta=2000.0 N=1000 seeds=3
+  [g=3.0 seed=0] it      0 data 6.6379e+01 |Th|^2/n 0.9997 a 0.177
+  [g=3.0 seed=0] it   2000 data 9.4233e-03 |Th|^2/n 1.0001 a 0.389
+  [g=3.0 seed=0] it   4000 data 7.4081e-03 |Th|^2/n 0.9992 a 0.377
+  [g=3.0 seed=0] it   6000 data 6.4725e-03 |Th|^2/n 0.9999 a 0.381
+  [g=3.0 seed=0] it   8000 data 8.9380e-03 |Th|^2/n 1.0003 a 0.388
+  [g=3.0 seed=0] it  10000 data 4.4024e-03 |Th|^2/n 1.0003 a 0.398
+  [g=3.0 seed=0] it  12000 data 6.4471e-03 |Th|^2/n 0.9986 a 0.392
+  [g=3.0 seed=0] it  14000 data 8.5564e-03 |Th|^2/n 0.9988 a 0.393
+  [g=3.0 seed=0] it  16000 data 6.9765e-03 |Th|^2/n 1.0001 a 0.400
+  [g=3.0 seed=0] it  18000 data 9.3964e-03 |Th|^2/n 0.9999 a 0.393
+  [g=3.0 seed=0] big_beta done in 177.4s
+  [g=3.0 seed=1] it      0 data 6.5520e+01 |Th|^2/n 1.0009 a 0.167
+  [g=3.0 seed=1] it   2000 data 9.8448e-03 |Th|^2/n 1.0018 a 0.386
+  [g=3.0 seed=1] it   4000 data 5.1259e-03 |Th|^2/n 1.0018 a 0.381
+  [g=3.0 seed=1] it   6000 data 8.8997e-03 |Th|^2/n 1.0023 a 0.379
+  [g=3.0 seed=1] it   8000 data 4.1456e-03 |Th|^2/n 1.0020 a 0.389
+  [g=3.0 seed=1] it  10000 data 7.7832e-03 |Th|^2/n 1.0018 a 0.386
+  [g=3.0 seed=1] it  12000 data 7.8938e-03 |Th|^2/n 1.0013 a 0.388
+  [g=3.0 seed=1] it  14000 data 5.0750e-03 |Th|^2/n 1.0022 a 0.398
+  [g=3.0 seed=1] it  16000 data 4.0805e-03 |Th|^2/n 1.0027 a 0.392
+  [g=3.0 seed=1] it  18000 data 3.0561e-03 |Th|^2/n 1.0025 a 0.401
+  [g=3.0 seed=1] big_beta done in 162.6s
+  [g=3.0 seed=2] it      0 data 6.6543e+01 |Th|^2/n 0.9978 a 0.157
+  [g=3.0 seed=2] it   2000 data 7.3722e-03 |Th|^2/n 0.9978 a 0.388
+  [g=3.0 seed=2] it   4000 data 4.4918e-03 |Th|^2/n 0.9984 a 0.391
+  [g=3.0 seed=2] it   6000 data 8.4239e-03 |Th|^2/n 0.9992 a 0.390
+  [g=3.0 seed=2] it   8000 data 6.2677e-03 |Th|^2/n 0.9990 a 0.395
+  [g=3.0 seed=2] it  10000 data 6.6152e-03 |Th|^2/n 0.9995 a 0.392
+  [g=3.0 seed=2] it  12000 data 7.4838e-03 |Th|^2/n 0.9998 a 0.392
+  [g=3.0 seed=2] it  14000 data 5.9784e-03 |Th|^2/n 1.0007 a 0.392
+  [g=3.0 seed=2] it  16000 data 3.7886e-03 |Th|^2/n 1.0014 a 0.400
+  [g=3.0 seed=2] it  18000 data 4.0924e-03 |Th|^2/n 1.0010 a 0.399
+  [g=3.0 seed=2] big_beta done in 167.1s
+  B=10000 equilibrated=False samples/seed=1000  |SE_seed(C)|_F/|C|_F=1.22e-02  |SE_batch(C)|_F/|C|_F=2.88e-03
+report -> /media/iusethings/Windows-SSD/OWN FILES (ALL FILES GO HERE)/Schoolwork/8. F26/sem_proj/code/scripts/../plots/N1000_sweep_p1/equilibration.csv

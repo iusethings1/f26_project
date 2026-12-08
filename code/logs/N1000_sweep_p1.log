@@ -1,0 +1,28 @@
+[tiny_beta] g=1.1 gamma=0.5 beta=0.001 N=1000
+  [g=1.1 seed=0] tiny_beta done in 0.4s
+  [g=1.1 seed=1] tiny_beta done in 0.0s
+  [g=1.1 seed=2] tiny_beta done in 0.0s
+  B=0 equilibrated=True samples/seed=1  |SE_seed(C)|_F/|C|_F=2.14e-01  |SE_batch(C)|_F/|C|_F=nan
+  Lam solve: {'status': 'converged', 'n_iter': 24, 'residual': 4.0766001685454967e-17} valid=True
+[tiny_beta] g=1.5 gamma=0.5 beta=0.001 N=1000
+  [g=1.5 seed=0] tiny_beta done in 0.0s
+  [g=1.5 seed=1] tiny_beta done in 0.0s
+  [g=1.5 seed=2] tiny_beta done in 0.0s
+  B=0 equilibrated=True samples/seed=1  |SE_seed(C)|_F/|C|_F=1.17e-01  |SE_batch(C)|_F/|C|_F=nan
+  Lam solve: {'status': 'converged', 'n_iter': 97, 'residual': 1.509903313490213e-14} valid=False
+[tiny_beta] g=2.0 gamma=0.5 beta=0.001 N=1000
+  [g=2.0 seed=0] tiny_beta done in 0.0s
+  [g=2.0 seed=1] tiny_beta done in 0.0s
+  [g=2.0 seed=2] tiny_beta done in 0.0s
+  B=0 equilibrated=True samples/seed=1  |SE_seed(C)|_F/|C|_F=1.45e-01  |SE_batch(C)|_F/|C|_F=nan
+  Lam solve: {'status': 'stalled_s=0.000', 'n_iter': 450, 'residual': 0.4966994259435174} valid=True
+[tiny_beta] g=3.0 gamma=0.5 beta=0.001 N=1000
+  [g=3.0 seed=0] tiny_beta done in 0.0s
+  [g=3.0 seed=1] tiny_beta done in 0.0s
+  [g=3.0 seed=2] tiny_beta done in 0.0s
+  B=0 equilibrated=True samples/seed=1  |SE_seed(C)|_F/|C|_F=1.88e-01  |SE_batch(C)|_F/|C|_F=nan
+  Lam solve: {'status': 'stalled_s=0.000', 'n_iter': 450, 'residual': 0.9930447294678446} valid=True
+[big_beta] g=1.1 gamma=0.5 beta=2000.0 N=1000
+  [g=1.1 seed=0] it      0 data 6.4326e+01 |Th|^2/n 0.9997 a 0.196
+  [g=1.1 seed=0] it   2000 data 4.8207e-02 |Th|^2/n 1.0008 a 0.398
+  [g=1.1 seed=0] it   4000 data 2.1776e-02 |Th|^2/n 0.9999 a 0.392

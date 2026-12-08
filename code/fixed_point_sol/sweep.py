@@ -8,15 +8,20 @@ The grid comes from scripts/sweep_sine.py (single source of truth), and the setu
 matches the simulations: Euler grid t = 0, dt, ..., T (n_T = T/dt + 1), x(0) = x0
 for every neuron, readout loss only on t > 0, cap radius d, gamma = 0 run at
 --gamma0-eps. Each point is solved by Newton-Krylov from a cold start. If that
-fails, it is retried by gamma-continuation: warm-started Newton solves from the
-last converged gamma of the same g row up to the target in steps <= --gamma-step
-(the grid runs gamma upward within each g row). `method` records which one is kept.
+fails, the fallbacks are tried in order until one succeeds:
+  1. gamma-continuation: warm-started Newton solves from the last good gamma of the
+     same g row up to the target in steps <= --gamma-step (gamma runs upward in a row);
+  2. g-continuation: the same from the last good g at this gamma, steps <= --g-step;
+  3. damped Anderson (m=5, damping 0.05) from a cold start, up to --anderson-iter.
+A solve only counts as good if it converged AND C is PSD (min eigenvalue >
+-PSD_TOL * max C(t,t)): Newton can converge to an indefinite C, which is not a
+correlation matrix. `method` records which solve is kept.
 
 Outputs: one .pt per point (state + info) and summary.csv, written row by row so
 a timed-out job keeps what it finished. Branch check: the equations also have a
 low-activity fixed point (C decays, cap never active). `action` is S (larger S
 dominates as N -> inf); `check` = 1 flags a point that did not converge or whose
-cap is inactive at all t > 0, i.e. a possible low-branch solution.
+cap is inactive at all t > 0, i.e. a possible low-branch solution, or whose C is not PSD.
 """
 
 import argparse
@@ -30,17 +35,20 @@ import torch
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 
-from fixed_point_sol import DMFTProblem, NewtonKrylovSolver
+from fixed_point_sol import AndersonSolver, DMFTProblem, NewtonKrylovSolver
 from pbody_rnn.tasks import sine_wave_target
-from sweep_sine import N_POINTS, grid_point
+from sweep_sine import G_VALUES, GAMMA_VALUES
 
 FIELDS = ["index", "p", "g", "gamma_req", "gamma_eff", "method", "status", "n_iter", "residual",
-          "action", "cap_active_times", "max_Ctt", "C_TT", "check", "wall_time_s", "device"]
+          "action", "cap_active_times", "max_Ctt", "C_TT", "min_eig_C", "check", "wall_time_s", "device"]
 
 
 def parse_args():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--p", type=int, default=3)
+    ap.add_argument("--g-values", dest="g_values", type=float, nargs="+", default=G_VALUES)
+    ap.add_argument("--gamma-values", dest="gamma_values", type=float, nargs="+", default=GAMMA_VALUES,
+                    help="keep increasing: the continuation fallback runs gamma upward within a g row")
     ap.add_argument("--index", type=int, nargs="+", default=None, help="grid indices (default: all)")
     ap.add_argument("--x0", type=float, default=1.0, help="sims: x(0) = 1 for every neuron")
     ap.add_argument("--d", type=float, default=1.0, help="sims: ball radius sqrt(N) -> d = 1")
@@ -55,6 +63,9 @@ def parse_args():
     ap.add_argument("--device", default="cpu", help="n_T ~ 20: the CPU is faster than a GPU")
     ap.add_argument("--out-dir", default=os.path.join(os.path.dirname(__file__), "..", "results",
                                                       "dmft_sweep_p3"))
+    ap.add_argument("--g-step", dest="g_step", type=float, default=0.1,
+                    help="largest g increment in the g-continuation fallback")
+    ap.add_argument("--anderson-iter", dest="anderson_iter", type=int, default=20000)
     return ap.parse_args()
 
 
@@ -69,17 +80,32 @@ def make_problem(g, gamma, a):
                        dt=a.dt, d=a.d, beta=a.beta, kappa=0.1, train_mask=mask, device=a.device)
 
 
-def continuation(g, gamma, start, a):
-    """Warm-started solves from (gamma0, state0) = start up to gamma; stops at the first failure.
+PSD_TOL = 1e-6
+
+
+def min_eig(s):
+    return torch.linalg.eigvalsh(s.C).min().item()
+
+
+def is_good(s, info):
+    """Converged and C is a valid (PSD) correlation matrix."""
+    return info["status"] == "converged" and min_eig(s) > -PSD_TOL * torch.diagonal(s.C).max().item()
+
+
+def continuation(g, gamma, start, a, along="gamma"):
+    """Warm-started solves from (v0, state0) = start up to the target value of `along`
+    ("gamma" or "g"), the other parameter held fixed; stops at the first bad solve.
     Returns (problem, state, info) of the last solve; n_iter and wall time are summed over steps."""
-    gamma0, s = start
-    n_steps = max(1, math.ceil((gamma - gamma0) / a.gamma_step - 1e-9))
+    v0, s = start
+    v1, step = (gamma, a.gamma_step) if along == "gamma" else (g, a.g_step)
+    n_steps = max(1, math.ceil((v1 - v0) / step - 1e-9))
     n_iter = wall = 0
     for k in range(1, n_steps + 1):
-        P = make_problem(g, gamma0 + (gamma - gamma0) * k / n_steps, a)
+        v = v0 + (v1 - v0) * k / n_steps
+        P = make_problem(g, v, a) if along == "gamma" else make_problem(v, gamma, a)
         s, info = NewtonKrylovSolver(tol=a.tol, max_iter=a.max_iter, verbose_every=0).solve(P, s)
         n_iter, wall = n_iter + info["n_iter"], wall + info["wall_time_s"]
-        if info["status"] != "converged":
+        if not is_good(s, info):
             break
     info["n_iter"], info["wall_time_s"] = n_iter, wall
     return P, s, info
@@ -89,24 +115,38 @@ def main():
     a = parse_args()
     os.makedirs(a.out_dir, exist_ok=True)
     summary = os.path.join(a.out_dir, "summary.csv")
-    indices = a.index if a.index is not None else range(N_POINTS)
-    last_ok = {}                                        # g -> (gamma, state) of the last converged point
+    grid = [(g, gm) for g in a.g_values for gm in a.gamma_values]    # row-major over (g, gamma)
+    indices = a.index if a.index is not None else range(len(grid))
+    last_ok = {}                                        # g -> (gamma, state) of the last good point
+    last_ok_g = {}                                      # gamma -> (g, state) of the last good point
 
     with open(summary, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=FIELDS)
         w.writeheader()
         for i in indices:
-            g, gamma_req = grid_point(i)
+            g, gamma_req = grid[i]
             gamma = gamma_req if gamma_req > 0 else a.gamma0_eps
             P = make_problem(g, gamma, a)
             s, info = NewtonKrylovSolver(tol=a.tol, max_iter=a.max_iter, verbose_every=0).solve(P)
             method = "cold"
-            if info["status"] != "converged" and g in last_ok and last_ok[g][0] < gamma:
-                P2, s2, info2 = continuation(g, gamma, last_ok[g], a)
-                if info2["status"] == "converged":
-                    P, s, info, method = P2, s2, info2, "continuation"
-            if info["status"] == "converged":
+            fallbacks = []
+            if g in last_ok and last_ok[g][0] < gamma:
+                fallbacks.append(("continuation", lambda: continuation(g, gamma, last_ok[g], a)))
+            if gamma in last_ok_g and last_ok_g[gamma][0] < g:
+                fallbacks.append(("g-continuation",
+                                  lambda: continuation(g, gamma, last_ok_g[gamma], a, along="g")))
+            fallbacks.append(("anderson", lambda: (P,) + AndersonSolver(
+                m=5, damping=0.05, tol=a.tol, max_iter=a.anderson_iter, verbose_every=0).solve(P)))
+            for name, run in fallbacks:
+                if is_good(s, info):
+                    break
+                P2, s2, info2 = run()
+                if is_good(s2, info2):
+                    P, s, info, method = P2, s2, info2, name
+            good = is_good(s, info)
+            if good:
                 last_ok[g] = (gamma, s)
+                last_ok_g[gamma] = (g, s)
 
             active = int((s.mu[1:] > 0).sum())
             diag = torch.diagonal(s.C)
@@ -115,7 +155,7 @@ def main():
                        residual=f"{info['residuals'][-1]:.3e}" if info["residuals"] else "",
                        action=f"{P.action(s).item():.6f}", cap_active_times=active,
                        max_Ctt=f"{diag.max().item():.4f}", C_TT=f"{diag[-1].item():.4f}",
-                       check=int(info["status"] != "converged" or active == 0),
+                       min_eig_C=f"{min_eig(s):.3e}", check=int(not good or active == 0),
                        wall_time_s=f"{info['wall_time_s']:.2f}", device=info["device"])
             w.writerow(row)
             fh.flush()
