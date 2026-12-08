@@ -1,0 +1,63 @@
+\documentclass[letterpaper]{article}
+
+\newcommand{\Hline}{\rule{\linewidth}{.2mm}}
+
+\setlength{\parindent}{0pt} \setlength{\parskip}{6pt}
+\setlength{\textheight}{23cm} \addtolength{\voffset}{-1.5cm}
+\setlength{\textwidth}{17cm} \addtolength{\hoffset}{-2cm}
+
+\usepackage{xspace}
+\usepackage{palatino}
+\usepackage{color}
+\usepackage{graphicx}% Include figure files
+\usepackage{bm}
+\usepackage{amsmath}
+\usepackage{mathtools}
+\DeclarePairedDelimiter\ceil{\lceil}{\rceil}
+\DeclarePairedDelimiter\floor{\lfloor}{\rfloor}
+\usepackage{amssymb}
+\usepackage{dsfont}
+\begin{document}
+
+    \begin{centering}
+        {\huge \textsc{project notes}} \
+        \vspace{0.25cm}
+        
+        \today
+        
+    \end{centering}	
+
+\section{Experiments}
+
+\subsection{111126}
+\begin{enumerate}
+    \item Set up sync files, separate \texttt{sync\_up.sh} and \texttt{sync\_down.sh}
+    \item Trained $ N = 128 $ RNN with $ p=2 $ on sine task with sweep over $ g, \gamma $, found that there is no generalisation for $ p=2 $ for all surveyed $ \left( g, \gamma \right)  $ pairs.
+    \item Trained $ N = 64 $ RNN with $ p=2 $ on sine task with identical sweep, and observed little fitting even in training time except for $ g=1.1 $, with fit imrpoving for improving gamma.
+        \begin{enumerate}
+            \item reduced $ N $ to 64 due to compute constraints.
+        \end{enumerate}
+\end{enumerate}
+
+\subsection{111226}
+\begin{enumerate}
+    \item Trained $ N = 64 $ RNN, with sum of $ p=1 $ and $ p=3 $ dynamics in order to simulate the first two terms of the expansion in $ \tanh $.
+        \begin{enumerate}
+            \item Observe better generalisation but still pretty shit
+        \end{enumerate}
+\end{enumerate}
+
+\section{Theory}
+\section{111626 - 112126}
+\begin{enumerate}
+    \item Went through notes by Galla, 2024 up to section 5, learned MSRDJ formalism
+\end{enumerate}
+
+\section{112226}
+\begin{enumerate}
+    \item Attempted to derive DMFT for $ p=1 $ case.
+    \item Potential direction to use Hermite expansions for tanh? Potentially use multiple networks of different $ p $ to act as some kind of "series expansion" to approximate behavior analytically?
+\end{enumerate}
+
+\end{document}
+

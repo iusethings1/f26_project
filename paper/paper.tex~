@@ -1,0 +1,301 @@
+\documentclass[letterpaper]{article}
+
+\newcommand{\Hline}{\rule{\linewidth}{.2mm}}
+
+\setlength{\parindent}{0pt} \setlength{\parskip}{6pt}
+\setlength{\textheight}{23cm} \addtolength{\voffset}{-1.5cm}
+\setlength{\textwidth}{17cm} \addtolength{\hoffset}{-2cm}
+
+\usepackage{xspace}
+\usepackage{palatino}
+\usepackage{color}
+\usepackage{graphicx}% Include figure files
+\usepackage{bm}
+\usepackage{amsmath}
+\usepackage{mathtools}
+\DeclarePairedDelimiter\ceil{\lceil}{\rceil}
+\DeclarePairedDelimiter\floor{\lfloor}{\rfloor}
+\usepackage{amssymb}
+\usepackage{dsfont}
+\begin{document}
+
+    \begin{centering}
+        {\huge \textsc{Project}} \
+        \vspace{0.25cm}
+        
+        \today
+        
+    \end{centering}	
+
+\section{Introduction}
+Here the question being asked is: Can a linear p-neuron network be trained to exhibit responses similar to those of the p = 1 nonlinear case? What is the theory that governs its behavior, and can the DMFT be made solvable?
+
+The first question I answered by running sims, and it turns out that these linear networks are complete shit, even at the toy task. So this means there is likely nothing much interesting to be gained from messing around with them, and hence I focus on the theory. The $ p=1 $ $ \tanh $ case is known from the paper to generalise well.
+
+\section{Plots}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.7\textwidth]{sine_N64_p1-3_g1.5_gamma0.9_linear.png}
+    \caption{Plot with $ N = 64 $ neurons, with overlaid $ p=1 $ and $ p=3 $ dynamics, with $ g = 1.5 $, $ \gamma = 0.9 $ Notice how the pattern fails to continue and hence the model fails to generalise.}
+    \label{fig:linear}
+\end{figure}
+
+\section{Preliminary Theory and DMFT}
+Here, we set up the dynamics as follows:
+\begin{align*}
+    \dot{x}_{i_{0}}(t) &= - x_{i_{0}}(t) + \frac{g}{N^{p/2}}\sum_{i_{1}, \dots, i_{p}}^{} J_{i_{0}, \dots, i_{p}} x_{i_{1}}\dots x_{i_{p}} + \sum_{a=1}^{D_{in}} U_{ia}I_{a}(t)
+\end{align*}
+with the outputs
+\begin{align*}
+    y_{a}(t) &= \sum_{i=1}^{N} \frac{1}{N \gamma} V_{ia} x_{i}(t)
+\end{align*}
+and the loss
+\begin{align*}
+    E(\Theta) &= \frac{N \gamma^2}{2 D_{out}T} \int_{0}^{T} dt \ \sum_{a=1}^{D_{out}}\left( y_{a}(t) - y_{a}^{*}(t) \right) ^2 + \frac{1}{2 \beta} ||\Theta||^2.
+\end{align*}
+We use the Langevin learning rule
+\begin{align}
+    \frac{d \Theta}{ds} &= - \nabla_{\Theta} E(\Theta) + \sqrt{\frac{2}{\beta}}\ \xi
+\end{align}
+which creates the Gibbs distribution at equilibrium, such that we can write the partition function
+\begin{align*}
+    Z &= \int d\Theta \ \exp\left[ -\beta E(\Theta) \right].
+\end{align*}
+We attempt to, like in the paper, discretise the dynamics equation and then take the limit for $ \Delta t \rightarrow 0 $:
+\begin{align*}
+    x_{i_{0}}(t_{n}) = \left( 1 - \Delta t \right) x_{i_{0}}(t_{n-1}) + \Delta t\left( \frac{g}{N^{p/2}}\sum_{i_{1}, \dots, i_{p}}^{} J_{i_{0}, \dots, i_{p}} x_{i_{1}}\left( t_{n-1} \right) \dots x_{i_{p}}(t_{n-1}) + \sum_{a=1}^{D_{in}} U_{ia}I_{a}(t_{n-1}) \right) 
+\end{align*}
+where we remember that we consider the case with the activation function as the identity.
+
+We make use of the MSRDJ formalism, using Fourier transforms and integrating over all possible paths to enforce constraints and develop a mean-field. Defining:
+\begin{align*}
+    \left< f \right>_{\Theta} = \int d \Theta\ f \exp\left( - \frac{1}{2} ||\Theta||^2 \right) 
+\end{align*}
+where $ ||\Theta||^2 = ||J||^2 + ||U||^2 + ||V||^2 $, and hence,
+
+\begin{equation}
+\begin{aligned}
+Z &= \Big\langle \int \mathcal{D}\boldsymbol{x} \int \mathcal{D}\hat{\boldsymbol{x}}
+     \int \mathcal{D}\boldsymbol{y} \int \mathcal{D}\hat{\boldsymbol{y}}
+     \exp\Big\{ i\sum_{i=1}^{N} \hat{x}_i(t_1)\, \left( x_{i}\left( t_{1} \right) -x^{0} \right)  \\
+  &\quad + i\sum_{i=1}^{N}\sum_{n=2}^{n_T} \hat{x}_i(t_n)
+     \Big[ x_i(t_n) - (1-\Delta t)\,x_i(t_{n-1})\\
+  &\quad - \Delta t\Big(\frac{g}{N^{p/2}}\sum_{i_{1}, \dots, i_{p}}^{N} J_{i, i_{1}, \dots, i_{p}}\,x_{i_{1}}\left( t_{n-1} \right) \dots x_{i_{p}}(t_{n-1})
+     + \sum_{a=1}^{D_{\mathrm{in}}} U_{ia}\, I_a(t_{n-1})\Big)\Big] \\
+  &\quad - iN\sum_{a=1}^{D_{\mathrm{out}}}\sum_{n=1}^{n_T} \Delta t\,\hat{y}_a(t_n)
+     \Big(y_a(t_n) - \frac{1}{N\gamma}\sum_{i=1}^{N} V_{ia}\,\phi(x_i(t_n))\Big) \\
+  &\quad - \frac{\beta N\gamma^{2}}{2\,n_T D_{\mathrm{out}}}
+     \sum_{a=1}^{D_{\mathrm{out}}}\sum_{n=1}^{n_T}
+     \big(y_a(t_n) - y_a^{\star}(t_n)\big)^{2}\Big\}\Big\rangle_{\Theta}.
+\end{aligned}
+\end{equation}
+Here the prefactor $ N \Delta t $ in the term for the constraint on $ y_{a} $ is in order to make $ \hat{y}_{a} y_{a} $ extensive.
+
+See that there is only one term each in $ J, U, V $. We can write them as, in order,
+\begin{align*}
+    f_{J} &= \int dJ\ \exp\left[ -\frac{1}{2}||J||^2 \right]  \exp\left[ -i \sum_{i_{0}, \dots, i_{p}}^{} J_{i_{0}, \dots, i_{p}} A_{i_{0}, \dots, i_{p}} \right] \\
+    f_{U} &= \int dU\ \exp\left[ -\frac{1}{2}||U||^2 \right]\exp\left[ -i \sum_{i, a}^{N, D_{in}} U_{ia} B_{ia} \right] \\
+    f_{V} &= \int dV\ \exp\left[ -\frac{1}{2}||V||^2 \right] \exp\left[ i\sum_{i, a}^{N, D_{out}} V_{ia} F_{ia} \right]
+\end{align*}
+
+where
+
+\begin{align*}
+    A_{i_{0}, \dots, i_{p}} &= \Delta t \sum_{n=2}^{n_{T}} \hat{x}_{i_{0}}(t_{n}) \frac{g}{N^{p/2}} x_{i_{1}}\left( t_{n-1} \right) \dots x_{i_{p}}(t_{n-1})\\
+    B_{ia} &= \Delta t \sum_{n=2}^{n_{T}}\hat{x}_{i}(t_{n}) I_{a}(t_{n-1})\\
+    F_{ia} &= \frac{\Delta t}{\gamma} \sum_{n=1}^{n_{T}} \hat{y}_{a}(t_{n}) x_{i}(t_{n}).
+\end{align*}
+
+Hence
+\begin{align*}
+    f_{J} &= \exp\left[ -\frac{1}{2} \sum_{i_{0}, \dots, i_{p}}^{} A_{i_{0}, \dots, i_{p}}^2 \right] \\
+    &= \exp\left[ -\frac{(\Delta t)^2}{2} \frac{g^2}{N^{p}} \sum_{i_{0}, \dots, i_{p}}^{} \sum_{n, n'}^{n_{T}} \hat{x}_{i_{0}}(t_{n}) \hat{x}_{i_{0}}(t_{n'}) x_{i_{1}}(t_{n-1}) x_{i_{1}}(t_{n'-1}) \dots x_{i_{p}}(t_{n-1}) x_{i_{p}}(t_{n'-1}) \right]\\
+    &= \exp \left[ - \frac{g^2 \Delta t^2}{2} \sum_{i=1}^{N} \sum_{n=n'=2}^{n_{T}} \hat{x}_{i}(t_{n}) \hat{x}_{i}(t_{n'}) C(t_{n-1}, t_{n'-1})^{\odot p} \right].
+\end{align*}
+\begin{align*}
+    f_{U} &= \exp\left[ -\frac{1}{2}  \sum_{i,a}^{} B_{ia}^2  \right] \\
+    &=  \exp \left[ - \frac{\Delta t^2}{2} \sum_{i, a}^{N, D_{in}} \sum_{n=n'=2}^{n_{T}}\hat{x}_{i}(t_{n}) \hat{x}_{i} (t_{n'}) I_{a}(t_{n-1}) I_{a}(t_{n'-1}) \right] \\
+    &= \exp \left[ - \frac{\Delta t^2}{2} \sum_{i=1}^{N} \sum_{n,n'=2}^{n_{T}}\hat{x}_{i}(t_{n}) \hat{x}_{i} (t_{n'}) C^{I}(t_{n-1}, t_{n'-1}) \right] 
+\end{align*}
+where we define $ C^{I}(t_{n}, t_{n'}) = \sum_{a=1}^{D_{in}} I_{a}(t_{n}) I_{a}(t_{n'}) $. Further,
+\begin{align*}
+    f_{V} &= \exp\left[ -\frac{1}{2} \sum_{i,a}^{} F_{ia}^2  \right] \\
+    &= \exp \left[ -\frac{\Delta t^2}{2 \gamma^2} \sum_{i, a = 1}^{N, D_{out}} \sum_{n, n'=1}^{n_{T}} \hat{y}_{a}(t_{n}) \hat{y}_{a}(t_{n'}) x_{i}(t_{n}) x_{i}(t_{n'}) \right] \\
+    &= \exp \left[ -\frac{N \Delta t^2}{2 \gamma^2} \sum_{a=1}^{D_{out}} \sum_{n, n'=1}^{n_{T}} \hat{y}_{a}(t_{n}) \hat{y}_{a}(t_{n'}) C(t_{n}, t_{n'}) \right] .
+\end{align*}
+Recalling that
+\begin{equation}
+\begin{aligned}
+    1 &= \int D \hat{C} D C  \exp\left[ -i \frac{N \Delta t^2}{2} \sum_{n,n'=1}^{n_{T}} \hat{C}(t_{n}, t_{n'}) \left( C(t_{n}, t_{n'}) - \frac{1}{N} \sum_{i}^{} x_{i}(t_{n}) x_{i}(t_{n'}) \right)  \right], 
+\end{aligned}
+\end{equation}
+
+we have
+
+\begin{equation}
+\begin{aligned}
+    Z &= \int D C D \hat{C} D y D \hat{y} Dx D \hat{x} \exp \Big[ 
+       -i \frac{N \Delta t^2}{2} \sum_{n,n'=1}^{n_{T}} \hat{C}(t_{n}, t_{n'}) \left( C(t_{n}, t_{n'}) - \frac{1}{N} \sum_{i}^{} x_{i}(t_{n}) x_{i}(t_{n'}) \right)\\
+      &\quad + i \sum_{i=1}^{N} \hat{x}_{i}(t_{1}) \left( x_{i}(t_{1}) - x^{0} \right) \\
+      &\quad + i \sum_{i=1}^{N} \sum_{n=2}^{n_{T}} \hat{x}_{i}(t_{n}) \left( x_{i}(t_{n}) - (1 - \Delta t)x_{i}(t_{n-1}) \right) \\
+      &\quad - \frac{\Delta t^2}{2} \sum_{i=1}^{N} \sum_{n, n'=2}^{n_{T}} \hat{x}_{i}(t_{n}) \hat{x}_{i}(t_{n'}) \left( g^2C(t_{n-1}, t_{n'-1})^{\odot p} + C^{I}(t_{n-1}, t_{n'-1} \right) \\
+      &\quad - i N \Delta t \sum_{a=1}^{D_{out}} \sum_{n=1}^{n_{T}} \hat{y}_{a}(t_{n}) y_{a}(t_{n})\\
+      &\quad - \frac{N \Delta t^2}{2 \gamma^2} \sum_{a=1}^{D_{out}} \sum_{n, n'=1}^{n_{T}} \hat{y}_{a}(t_{n}) \hat{y}_{a}(t_{n'}) C(t_{n}, t_{n'})\\
+      &\quad - \beta E_{loss} \Big]
+\end{aligned}
+\end{equation}
+where $ E_{loss} = E(\Theta) - \frac{1}{2 \beta} ||\Theta||^2 $. Then, writing $ K = \left( g^2C(t_{n-1}, t_{n'-1})^{\odot p} + C^{I}(t_{n-1}, t_{n'-1}) \right) $ and turning the indices into matrix notation,
+
+\begin{equation}
+\begin{aligned}
+    Z &= \int D C D \hat{C} D y D \hat{y} Dx D \hat{x} D\eta \left( \left( 2 \pi \right)^{n_{T}-1} \det K \right)^{-N/2}\exp \Big[\\
+      &\quad -i \frac{N \Delta t^2}{2} \sum_{n,n'=1}^{n_{T}} \hat{C}(t_{n}, t_{n'}) C(t_{n}, t_{n'}) \\
+      &\quad + i\frac{\Delta t^2}{2} \sum_{i=1}^{N} \sum_{n, n'=1}^{n_{T}} x_{i}(t_{n}) \hat{C}(t_{n}, t_{n'}) x_{i}(t_{n'}) \\
+      &\quad + i \sum_{i=1}^{N} \hat{x}_{i}(t_{1}) \left( x_{i}(t_{1}) - x^{0} \right) \\
+      &\quad + i \sum_{i=1}^{N} \sum_{n=2}^{n_{T}} \hat{x}_{i}(t_{n}) \left( x_{i}(t_{n}) - (1 - \Delta t)x_{i}(t_{n-1}) - \Delta t \eta_{i}(t_{n-1}) \right) \\
+      &\quad - \frac{1}{2} \sum_{i=1}^{N} \sum_{n, n'=2}^{n_{T}} \eta_{i}(t_{n-1}) K^{-1}(t_{n-1}, t_{n' - 1}) \eta_{i}\left( t_{n'-1} \right) \\
+      &\quad - i N \Delta t \sum_{a=1}^{D_{out}} \sum_{n=1}^{n_{T}} \hat{y}_{a}(t_{n}) y_{a}(t_{n})\\
+      &\quad - \frac{N \Delta t^2}{2 \gamma^2} \sum_{a=1}^{D_{out}} \sum_{n, n'=1}^{n_{T}} \hat{y}_{a}(t_{n}) \hat{y}_{a}(t_{n'}) C(t_{n}, t_{n'})\\
+      &\quad - \beta E_{loss} \Big]\\
+      &= \int DC D \hat{C} Dy D \hat{y} \exp \Big[N \Big( \\
+      &\quad -i \frac{\Delta t^2}{2} \sum_{n,n'=1}^{n_{T}} \hat{C}(t_{n}, t_{n'}) C(t_{n}, t_{n'}) \\
+      &\quad - i \Delta t \sum_{a=1}^{D_{out}} \sum_{n=1}^{n_{T}} \hat{y}_{a}(t_{n}) y_{a}(t_{n})\\
+      &\quad - \frac{\Delta t^2}{2 \gamma^2} \sum_{a=1}^{D_{out}} \sum_{n, n'=1}^{n_{T}} \hat{y}_{a}(t_{n}) \hat{y}_{a}(t_{n'}) C(t_{n}, t_{n'})\\
+      &\quad - \frac{\beta \gamma^2}{2 n_{T}D_{out}} \sum_{a=1}^{D_{out}}\sum_{n=1}^{n_{T}} \left( y_{a}(t_{n}) - y_{a}^{*}(t_{n}) \right)^2\\
+      &\quad +\log W\Big) \Big]
+\end{aligned}
+\end{equation}
+where 
+\begin{equation}
+\begin{aligned}
+    W &= \int Dx D \hat{x} D \eta \left( \left( 2 \pi \right)^{n_{T}-1} \det K \right)^{-1/2} \exp \Big[i\frac{\Delta t^2}{2}  \sum_{n, n'=1}^{n_{T}} x_{i}(t_{n}) \hat{C}(t_{n}, t_{n'}) x_{i}(t_{n'}) \\
+      &\quad + i  \hat{x}_{i}(t_{1}) \left( x_{i}(t_{1}) - x^{0} \right) \\
+      &\quad + i  \sum_{n=2}^{n_{T}} \hat{x}_{i}(t_{n}) \left( x_{i}(t_{n}) - (1 - \Delta t)x_{i}(t_{n-1}) - \Delta t \eta_{i}(t_{n-1}) \right) \\
+      &\quad - \frac{1}{2}  \sum_{n, n'=2}^{n_{T}} \eta_{i}(t_{n-1}) K^{-1}(t_{n-1}, t_{n' - 1}) \eta_{i}\left( t_{n'-1} \right) \Big] \\
+      &= \left< \exp\left( \frac{i\Delta t^2}{2} \mathbf{x}^{T} \hat{\mathbf{C}} \mathbf{x} \right)  \right>_{\eta \sim \mathcal{N}\left( 0, K \right) }.
+\end{aligned}
+\end{equation}
+
+See that we can now write
+
+\begin{equation}
+\begin{aligned}
+Z &= \int DC D \hat{C} Dy D \hat{y} \exp\left[ N S \right]
+\end{aligned}
+\end{equation}
+with 
+
+\begin{equation}
+\begin{aligned}
+    S = -i \frac{\Delta t^2}{2} \text{Tr} \left( \mathbf{C} \mathbf{\hat{C}} \right) - i \Delta t\ \text{Tr}\left( \hat{\mathbf{Y}}^{T} \mathbf{Y} \right)  - \frac{\Delta t^2}{2 \gamma^2} \text{Tr}\left( \hat{\mathbf{Y}}^{T} \mathbf{C} \hat{\mathbf{Y}} \right)  - \frac{\beta \gamma^2}{2 n_{T}D_{out}} ||\mathbf{Y} - \mathbf{Y}^{*}||^2_F + \log W\left( \mathbf{C}, \mathbf{\hat{C}} \right).
+\end{aligned}
+\end{equation}
+where $ \mathbf{Y}, \hat{\mathbf{Y}} $ are $ n_{T} \times D_{out} $ matrices with elements $ y_{a}(t_{n}) $, i.e. a column for every $ y_{a} $, and a row for every time (and similarly for $ \hat{\mathbf{Y}} $).
+
+We now produce the DMFT equations by taking the saddle points at
+\begin{align}
+    \frac{\partial S}{\partial \mathbf{C}} = \frac{\partial S}{\partial \hat{\mathbf{C}}} = \frac{\partial S}{\partial \mathbf{Y}} = \frac{\partial S}{\partial \hat{\mathbf{Y}}} = 0
+\end{align}
+by the saddle point method for large $ N $.
+
+Differentiating,
+\begin{equation}
+\begin{aligned}
+    \frac{\partial S}{\partial \hat{\mathbf{Y}}} &= -i \Delta t \mathbf{Y} - \frac{\Delta t^2}{\gamma^2} \mathbf{C \hat{Y}} = 0
+\end{aligned}
+\end{equation}
+such that $ \hat{\mathbf{Y}} = -i\frac{\gamma^2}{\Delta t} \mathbf{C}^{-1} \mathbf{Y} $, resulting in
+\begin{equation}
+\begin{aligned}
+    S = -i \frac{\Delta t^2}{2} \text{Tr} \left( \mathbf{C} \mathbf{\hat{C}} \right) - \frac{\gamma^2}{2} \text{Tr}\left( \mathbf{Y}^{T} \mathbf{C}^{-1} \mathbf{Y} \right)  - \frac{\beta \gamma^2}{2 n_{T}D_{out}} ||\mathbf{Y} - \mathbf{Y}^{*}||^2_F + \log W\left( \mathbf{C}, \mathbf{\hat{C}} \right).
+\end{aligned}
+\end{equation}
+
+Computing now the saddle point for $ \mathbf{Y} $,
+
+\begin{equation}
+\begin{aligned}
+    \frac{\partial S}{\partial \mathbf{Y}} &= -\gamma^2 \mathbf{C}^{-1} \mathbf{Y} - \frac{\beta \gamma^2}{n_{T} D_{out}} \left( \mathbf{Y} - \mathbf{Y}^{*} \right) = 0
+\end{aligned}
+\end{equation}
+and hence
+\begin{equation}
+\begin{aligned}
+    \mathbf{Y} &= \left( \mathbf{C} + \frac{n_{T}D_{out}}{\beta} \mathbf{I} \right)^{-1} \mathbf{C} \mathbf{Y}^{*}
+\end{aligned}
+\end{equation}
+and we see that, as expected, $ \mathbf{Y} \rightarrow \mathbf{Y}^{*} $ as $ \beta \rightarrow \infty $. From here on, we consider the limit of $ \beta \rightarrow \infty $ due to analytic tractability.
+
+Hence
+\begin{equation}
+\begin{aligned}
+    S = -i \frac{\Delta t^2}{2} \text{Tr} \left( \mathbf{C} \mathbf{\hat{C}} \right) - \frac{\gamma^2}{2} \text{Tr}\left( (\mathbf{Y}^{*})^{T} \mathbf{C}^{-1} \mathbf{Y}^{*} \right) + \log W\left( \mathbf{C}, \mathbf{\hat{C}} \right).
+\end{aligned}
+\end{equation}
+Hence we have
+\begin{equation}
+\begin{aligned}
+    \frac{\partial S}{\partial \mathbf{C}} &= -i \frac{\Delta t^2}{2} \hat{\mathbf{C}} + \frac{\partial W}{\partial \mathbf{C}} \cdot \frac{1}{W} + \frac{\gamma^2}{2} \left( \mathbf{C}^{-1} \mathbf{C}^{y} \mathbf{C}^{-1} \right) \\
+    &= -i \frac{\Delta t^2}{2} \hat{\mathbf{C}} - \frac{1}{2} \left( \left< \mathbf{\eta}\mathbf{\eta}^{T} \right>_W - K \right) \frac{\partial K^{-1}}{\partial \mathbf{C}} + \frac{\gamma^2}{2} \left( \mathbf{C}^{-1} \mathbf{C}^{y} \mathbf{C}^{-1} \right)
+\end{aligned}
+\end{equation}
+where we define $ \mathbf{C}^{y} = \mathbf{Y}^{*} \left( \mathbf{Y}^{*} \right)^{T} $.
+
+Hence we have $ \hat{\mathbf{C}} = \frac{i}{\Delta t^2} \left( \left< \mathbf{\eta}\mathbf{\eta}^{T} \right>_W - K \right) \frac{\partial K^{-1}}{\partial \mathbf{C}}  - i \frac{\gamma^2}{\Delta t^2} \left( \mathbf{C}^{-1} \mathbf{C}^{y} \mathbf{C}^{-1} \right) $.
+
+Also,
+\begin{equation}
+\begin{aligned}
+    \frac{\partial S}{\partial \hat{\mathbf{C}}} &= - i \frac{\Delta t^2}{2} \mathbf{C} + \frac{\partial W}{\partial \hat{\mathbf{C}}} \cdot \frac{1}{W}\\
+    &= -i \frac{\Delta t^2}{2} \mathbf{C} + i\frac{\Delta t^2}{2} \left< \mathbf{x} \mathbf{x}^{T} \right>_W
+\end{aligned}
+\end{equation}
+which returns $ \mathbf{C} = \left< \mathbf{x} \mathbf{x}^{T} \right>_W $ (exactly per the paper!).
+
+\section{DMFT and solution}
+Hence the equations we come out with are:
+\begin{equation}
+\begin{aligned}
+    \mathbf{C} &= \left< \mathbf{x} \mathbf{x}^{T} \right>_W\\
+    \hat{\mathbf{C}} &= \frac{i}{\Delta t^2} \left( \left< \eta \eta^{T} \right>_W - K \right) \frac{\partial K^{-1}}{\partial \mathbf{C}} - i \frac{\gamma^2}{\Delta t^2} \left( \mathbf{C}^{-1} \mathbf{C}^{y} \mathbf{C}^{-1} \right).
+\end{aligned}
+\end{equation}
+with the spherical cap condition
+\begin{equation}
+\begin{aligned}
+    \frac{1}{N}||\mathbf{x}(t_{n})||^2 = C(t_{n}, t_{n}) \leq d^2,\ \ \forall n \in [n_{T}]
+\end{aligned}
+\end{equation}
+
+We see that $ \mathbf{x} = \mathbf{L} \mathbf{\eta} + \mathbf{c} $ where $ L_{mn} = \Delta t \left( 1 - \Delta t \right)^{m - 1 - n}  $ for $ n \leq m-1 $ (it has dimension $ n_{T} \times n_{T} - 1 $) and 0 otherwise, and $ \mathbf{c}_{n} = (1 - \Delta t)^{n-1} x^{0} $ by solving the recurrence equations. Hence we can remove the constraints in $ W $:
+\begin{equation}
+\begin{aligned}
+    \left< \mathbf{x} \mathbf{x}^{T} \right>_W &= \frac{1}{W} \int Dx D \hat{x} D \eta\ x(t_{n}) x(t_{n'}) \left( \left( 2 \pi \right)^{n_{T}-1} \det K \right)^{-1/2}  \exp \Big[i\frac{\Delta t^2}{2}  \sum_{n, n'=1}^{n_{T}} x(t_{n}) \hat{C}(t_{n}, t_{n'}) x(t_{n'}) \\
+      &\quad + i  \hat{x}(t_{1}) \left( x(t_{1}) - x^{0} \right) \\
+      &\quad + i  \sum_{n=2}^{n_{T}} \hat{x}(t_{n}) \left( x(t_{n}) - (1 - \Delta t)x(t_{n-1}) - \Delta t \eta(t_{n-1}) \right) \\
+      &\quad - \frac{1}{2}  \sum_{n, n'=2}^{n_{T}} \eta(t_{n-1}) K^{-1}(t_{n-1}, t_{n' - 1}) \eta\left( t_{n'-1} \right) \Big] \\
+      &= \frac{1}{W}\int D \eta  \left( \left( 2 \pi \right)^{n_{T}-1} \det K \right)^{-1/2} \mathbf{x} \mathbf{x}^{T} \exp \Big[i\frac{\Delta t^2}{2}  \left( \mathbf{L} \bm{\eta} + \mathbf{c} \right)^{T} \hat{\mathbf{C}} \left( \mathbf{L} \bm{\eta} + \mathbf{c} \right)   \\
+      &\quad - \frac{1}{2} \bm{\eta}^{T} \mathbf{K}^{-1} \bm{\eta} \Big] \\
+      &= \frac{1}{W}\int D \eta  \left( \left( 2 \pi \right)^{n_{T}-1} \det K \right)^{-1/2} \mathbf{x} \mathbf{x}^{T} \exp \Big[i\frac{\Delta t^2}{2} \left( \mathbf{c} \hat{\mathbf{C}} \mathbf{L} \bm{\eta} + \bm{\eta}^{T} \mathbf{L}^{T} \hat{\mathbf{C}} \mathbf{c} + \mathbf{c}^{T} \hat{\mathbf{C}} \mathbf{c} \right)  \\
+      &\quad - \frac{1}{2} \bm{\eta}^{T} \left( \mathbf{K}^{-1} - i \Delta t^2 \mathbf{L}^{T} \hat{\mathbf{C}} \mathbf{L} \right) \bm{\eta} \Big]. \\
+      &= \frac{1}{W}\int D \eta  \left( \left( 2 \pi \right)^{n_{T}-1} \det K \right)^{-1/2} \mathbf{x} \mathbf{x}^{T} \exp \Big[ - \frac{1}{2} \bm{\eta}^{T} \mathbf{P} \bm{\eta} + \mathbf{b}^{T} \bm{\eta} + \frac{i \Delta t^2}{2} \mathbf{c}^{T} \hat{\mathbf{C}} \mathbf{c} \Big]\\
+      &= \frac{1}{W}\int D \eta  \left( \left( 2 \pi \right)^{n_{T}-1} \det K \right)^{-1/2} \mathbf{x} \mathbf{x}^{T}\\
+      &\quad \exp \Big[ - \frac{1}{2} \left( \bm{\eta}^{T} - \mathbf{m}^{T} \right)  \mathbf{P} \left( \bm{\eta} - \mathbf{m} \right) + \frac{1}{2} \mathbf{b}^{T} \mathbf{P}^{-1} \mathbf{b} + \frac{i \Delta t^2}{2} \mathbf{c}^{T} \hat{\mathbf{C}} \mathbf{c} \Big]\\
+\end{aligned}
+\end{equation}
+
+We now want to solve these equations.
+
+Introduce the Lagrange multiplier $ \mu(t) $ to enforce the spherical cap constraint.
+
+\subsection{Analysis}
+Now, once the solutions for $ \mathbf{C} $, $ \hat{\mathbf{C}} $ and $ \mu(t) $ are found, we analyse the following:
+
+\begin{enumerate}
+    \item What is the spectrum and what are the eigenvectors with the largest eigenvalues of $ \mathbf{C} $? This will tell us the trajectories the network preferentially follows. We compare the spectrum between $ \beta = 0 $ and $ \beta \rightarrow \infty $ to distinguish between untrained and trained. We also compute $ a = \frac{1}{|\mathbf{y}^{*}|^2 \text{ Tr}\left( \mathbf{C} \right) } \cdot \mathbf{y}^{T} \mathbf{C} \mathbf{y} $ and the participation ratio $ \frac{\left( \text{Tr}\left( \mathbf{C} \right) \right)^2 }{\text{Tr}\left( \mathbf{C}^2 \right) } $ which will tell us how aligned the network is to the task.
+    \item What is the spectrum and what are the eigenvectors with the largest eigenvalues of $ \hat{\mathbf{C}} $? Here a large $ \hat{\mathbf{C}} $ tells us how far the network had to be pushed away from its random behaviors due to training.
+\end{enumerate}
+
+\end{document}
+

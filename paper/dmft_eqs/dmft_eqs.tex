@@ -1,0 +1,92 @@
+\documentclass[letterpaper]{article}
+
+\setlength{\parindent}{0pt} \setlength{\parskip}{6pt}
+\setlength{\textheight}{23cm} \addtolength{\voffset}{-1.5cm}
+\setlength{\textwidth}{17cm} \addtolength{\hoffset}{-2cm}
+
+\usepackage{palatino}
+\usepackage{bm}
+\usepackage{amsmath}
+\usepackage{mathtools}
+\usepackage{amssymb}
+\begin{document}
+
+    \begin{centering}
+        {\huge \textsc{DMFT as a fixed-point problem}} \
+
+        \vspace{0.25cm}
+
+        \today
+
+    \end{centering}
+
+\section{Starting point}
+We take the action of \texttt{paper.tex} in the $ \beta \rightarrow \infty $ limit, with $ \phi $ the identity,
+\begin{align*}
+    S(\mathbf{C}, \hat{\mathbf{C}}) &= -i \frac{\Delta t^2}{2} \text{Tr} \left( \mathbf{C} \hat{\mathbf{C}} \right) - \frac{\gamma^2}{2} \text{Tr}\left( (\mathbf{Y}^{*})^{T} \mathbf{C}^{-1} \mathbf{Y}^{*} \right) + \log W\left( \mathbf{C}, \hat{\mathbf{C}} \right),
+\end{align*}
+and we add the spherical cap $ C(t_{n}, t_{n}) \leq d^2 $ with a Lagrange multiplier $ \mu(t_{n}) $,
+\begin{align*}
+    \mathcal{L}(\mathbf{C}, \hat{\mathbf{C}}, \mu) &= S(\mathbf{C}, \hat{\mathbf{C}}) - \frac{\Delta t}{2} \sum_{n=1}^{n_{T}} \mu(t_{n}) \left( C(t_{n}, t_{n}) - d^2 \right),
+\end{align*}
+so that in the continuum the constraint term is $ -\frac{1}{2}\int dt\ \mu(t) \left( C(t,t) - d^2 \right) $. All matrices below are $ n_{T} \times n_{T} $ and are indexed by $ t_{1}, \dots, t_{n_{T}} $.
+
+\section{The single-site measure $ W $ is Gaussian}
+Iterating the discretised single-site dynamics $ x(t_{1}) = x^{0} $, $ x(t_{n}) = (1 - \Delta t) x(t_{n-1}) + \Delta t\, \eta(t_{n-1}) $ gives
+\begin{align*}
+    \mathbf{x} &= \mathbf{m} + \Delta t\, \mathbf{G} \bm{\eta}, \qquad m_{n} = x^{0} (1 - \Delta t)^{n-1}, \qquad G_{nm} = \begin{cases} (1 - \Delta t)^{n-1-m} & m < n \\ 0 & m \geq n \end{cases}
+\end{align*}
+where $ \mathbf{G} $ is the discretised propagator of $ (\partial_{t} + 1) $. The last column of $ \mathbf{G} $ is zero, so $ \eta(t_{n_{T}}) $ never enters and we can take $ \bm{\eta} \sim \mathcal{N}(0, \mathbf{K}) $ with the full $ n_{T} \times n_{T} $ kernel
+\begin{align*}
+    \mathbf{K}(\mathbf{C}) &= g^2 \mathbf{C}^{\odot p} + \mathbf{C}^{I}.
+\end{align*}
+Hence, before the tilt, $ \mathbf{x} \sim \mathcal{N}(\mathbf{m}, \bm{\Sigma}_{0}) $ with
+\begin{align*}
+    \bm{\Sigma}_{0}(\mathbf{C}) &= \Delta t^2\, \mathbf{G} \mathbf{K}(\mathbf{C}) \mathbf{G}^{T}.
+\end{align*}
+Defining the real matrix
+\begin{align*}
+    \bm{\Lambda} &\equiv -i \Delta t^2 \hat{\mathbf{C}} \qquad \Longleftrightarrow \qquad \hat{\mathbf{C}} = \frac{i}{\Delta t^2} \bm{\Lambda},
+\end{align*}
+the tilt is $ \exp\left( \frac{i \Delta t^2}{2} \mathbf{x}^{T} \hat{\mathbf{C}} \mathbf{x} \right) = \exp\left( -\frac{1}{2} \mathbf{x}^{T} \bm{\Lambda} \mathbf{x} \right) $, and $ W $ is a Gaussian integral:
+\begin{align*}
+    \log W &= -\frac{1}{2} \log \det \left( \mathbf{I} + \bm{\Sigma}_{0} \bm{\Lambda} \right) - \frac{1}{2} \mathbf{m}^{T} \bm{\Lambda} \left( \mathbf{I} + \bm{\Sigma}_{0} \bm{\Lambda} \right)^{-1} \mathbf{m}.
+\end{align*}
+Under $ W $, $ \mathbf{x} $ is Gaussian with
+\begin{align*}
+    \mathbf{A} &= \left( \mathbf{I} + \bm{\Sigma}_{0} \bm{\Lambda} \right)^{-1}, \qquad \bar{\mathbf{m}} = \mathbf{A} \mathbf{m}, \qquad \bm{\Sigma} = \mathbf{A} \bm{\Sigma}_{0}, \qquad \left< \mathbf{x} \mathbf{x}^{T} \right>_{W} = \mathbf{A} \bm{\Sigma}_{0} + \bar{\mathbf{m}} \bar{\mathbf{m}}^{T}.
+\end{align*}
+
+\section{Derivatives of $ \log W $}
+By Price's theorem, $ \frac{\partial \log W}{\partial \bm{\Sigma}_{0}} = \frac{1}{2} \left( \bm{\Lambda} \left< \mathbf{x} \mathbf{x}^{T} \right>_{W} \bm{\Lambda} - \bm{\Lambda} \right) $. Chaining through $ \bm{\Sigma}_{0} = \Delta t^2 \mathbf{G} \mathbf{K} \mathbf{G}^{T} $ and $ \partial K_{nn'} / \partial C_{nn'} = p g^2 C_{nn'}^{p-1} $,
+\begin{align*}
+    \frac{\partial \log W}{\partial \mathbf{C}} &= \frac{p g^2 \Delta t^2}{2}\, \mathbf{C}^{\odot (p-1)} \odot \left[ \mathbf{G}^{T} \left( \bm{\Lambda} \left< \mathbf{x} \mathbf{x}^{T} \right>_{W} \bm{\Lambda} - \bm{\Lambda} \right) \mathbf{G} \right].
+\end{align*}
+This is the explicit form of the term $ -\frac{1}{2} \left( \left< \bm{\eta} \bm{\eta}^{T} \right>_{W} - \mathbf{K} \right) \frac{\partial \mathbf{K}^{-1}}{\partial \mathbf{C}} $ in \texttt{paper.tex}, since $ \left< \bm{\eta} \bm{\eta}^{T} \right>_{W} - \mathbf{K} = \Delta t^2 \mathbf{K} \mathbf{G}^{T} \left( \bm{\Lambda} \left< \mathbf{x} \mathbf{x}^{T} \right>_{W} \bm{\Lambda} - \bm{\Lambda} \right) \mathbf{G} \mathbf{K} $. Also $ \frac{\partial \log W}{\partial \bm{\Lambda}} = -\frac{1}{2} \left< \mathbf{x} \mathbf{x}^{T} \right>_{W} $, which is the $ \hat{\mathbf{C}} $ saddle.
+
+\section{Fixed-point equations}
+Setting $ \partial \mathcal{L} / \partial \hat{\mathbf{C}} = 0 $ and $ \partial \mathcal{L} / \partial \mathbf{C} = 0 $, and using the first equation to replace $ \left< \mathbf{x} \mathbf{x}^{T} \right>_{W} $ by $ \mathbf{C} $ in the second, gives the closed system
+\begin{equation}
+\boxed{
+\begin{aligned}
+    \mathbf{C} &= \mathbf{A} \bm{\Sigma}_{0} + \mathbf{A} \mathbf{m} \mathbf{m}^{T} \mathbf{A}^{T}, \qquad \mathbf{A} = \left( \mathbf{I} - i \Delta t^2 \bm{\Sigma}_{0} \hat{\mathbf{C}} \right)^{-1}, \qquad \bm{\Sigma}_{0} = \Delta t^2 \mathbf{G} \left( g^2 \mathbf{C}^{\odot p} + \mathbf{C}^{I} \right) \mathbf{G}^{T} \\
+    \hat{\mathbf{C}} &= p g^2 \Delta t^2\, \mathbf{C}^{\odot (p-1)} \odot \left[ \mathbf{G}^{T} \left( \hat{\mathbf{C}} + i \Delta t^2 \hat{\mathbf{C}} \mathbf{C} \hat{\mathbf{C}} \right) \mathbf{G} \right] - \frac{i \gamma^2}{\Delta t^2} \mathbf{C}^{-1} \mathbf{C}^{y} \mathbf{C}^{-1} + \frac{i}{\Delta t} \text{diag}\left( \mu \right) \\
+    \mu(t_{n}) &\geq 0, \qquad C(t_{n}, t_{n}) \leq d^2, \qquad \mu(t_{n}) \left( C(t_{n}, t_{n}) - d^2 \right) = 0 \qquad \forall n \in [n_{T}]
+\end{aligned}
+}
+\end{equation}
+with $ \mathbf{C}^{y} = \mathbf{Y}^{*} (\mathbf{Y}^{*})^{T} $. Equivalently, in terms of the real matrix $ \bm{\Lambda} = -i \Delta t^2 \hat{\mathbf{C}} $ (the form to iterate numerically),
+\begin{align*}
+    \mathbf{C} &= \left( \mathbf{I} + \bm{\Sigma}_{0} \bm{\Lambda} \right)^{-1} \left( \bm{\Sigma}_{0} + \mathbf{m} \mathbf{m}^{T} \left( \mathbf{I} + \bm{\Lambda} \bm{\Sigma}_{0} \right)^{-1} \right) \\
+    \bm{\Lambda} &= p g^2 \Delta t^2\, \mathbf{C}^{\odot (p-1)} \odot \left[ \mathbf{G}^{T} \left( \bm{\Lambda} - \bm{\Lambda} \mathbf{C} \bm{\Lambda} \right) \mathbf{G} \right] - \gamma^2 \mathbf{C}^{-1} \mathbf{C}^{y} \mathbf{C}^{-1} + \Delta t\, \text{diag}\left( \mu \right).
+\end{align*}
+The multiplier $ \mu $ only shifts the diagonal of $ \bm{\Lambda} $, i.e.\ it acts as an extra time-dependent confining potential $ \frac{\Delta t}{2} \sum_{n} \mu(t_{n}) x(t_{n})^2 $ in the single-site measure, and is fixed by the complementary slackness conditions.
+
+\section{Assumptions and caveats}
+\begin{enumerate}
+    \item The sign convention $ \mu \geq 0 $ assumes the saddle is a maximum of $ S $ along the real $ \mathbf{C} $ directions, so that the cap is imposed by KKT on $ \max_{\mathbf{C}} S $ subject to $ C(t,t) \leq d^2 $.
+    \item The saddle value of $ \hat{\mathbf{C}} $ is taken to be purely imaginary, so that $ \bm{\Lambda} $ is real and symmetric, and $ \mathbf{I} + \bm{\Sigma}_{0} \bm{\Lambda} $ is assumed invertible (it is if $ \bm{\Lambda} \succeq 0 $).
+    \item Since $ x(t_{1}) = x^{0} $ deterministically, the first row of $ \mathbf{C} $ is $ x^{0} \bar{\mathbf{m}}^{T} $. If $ x^{0} = 0 $ then $ \mathbf{C} $ is singular and $ \mathbf{C}^{-1} \mathbf{C}^{y} \mathbf{C}^{-1} $ is only defined if $ y^{*}_{a}(t_{1}) = 0 $; otherwise one must keep $ \beta $ finite, i.e.\ use $ \left( \mathbf{C} + \frac{n_{T} D_{out}}{\beta} \mathbf{I} \right)^{-1} $. The cap at $ t_{1} $ also requires $ (x^{0})^2 \leq d^2 $.
+\end{enumerate}
+
+\end{document}

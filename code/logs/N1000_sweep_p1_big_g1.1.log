@@ -371,3 +371,22 @@
   [g=1.1 seed=2] it 208000 data 5.0872e-03 |Th|^2/n 0.9983 a 0.411
   [g=1.1 seed=2] it 210000 data 4.7244e-03 |Th|^2/n 0.9985 a 0.410
   [g=1.1 seed=2] it 212000 data 5.2240e-03 |Th|^2/n 0.9995 a 0.409
+  [g=1.1 seed=2] it 214000 data 5.0510e-03 |Th|^2/n 0.9995 a 0.415
+  [g=1.1 seed=2] it 216000 data 7.5777e-03 |Th|^2/n 0.9992 a 0.411
+  [g=1.1 seed=2] it 218000 data 5.4470e-03 |Th|^2/n 0.9996 a 0.407
+  [g=1.1 seed=2] big_beta done in 187.5s
+  [g=1.1] iters=220000 B=110000 passed=False (geweke_max, rhat): {'data': (2.6, 1.022), 'theta_sq': (21.6, 1.023), 'trC': (17.0, 1.006), 'align': (1.9, 1.013), 'PR': (0.8, 1.019)}
+  [g=1.1 seed=0] resumed at it 220000
+  [g=1.1 seed=0] it 220000 data 8.7417e-03 |Th|^2/n 0.9980 a 0.393
+  [g=1.1 seed=0] it 222000 data 5.9218e-03 |Th|^2/n 0.9990 a 0.398
+  [g=1.1 seed=0] it 224000 data 7.8418e-03 |Th|^2/n 0.9993 a 0.398
+  [g=1.1 seed=0] it 226000 data 5.3878e-03 |Th|^2/n 0.9995 a 0.399
+  [g=1.1 seed=0] it 228000 data 5.7900e-03 |Th|^2/n 1.0002 a 0.393
+  [g=1.1 seed=0] it 230000 data 7.1929e-03 |Th|^2/n 0.9998 a 0.398
+  [g=1.1 seed=0] it 232000 data 7.0370e-03 |Th|^2/n 0.9990 a 0.386
+  [g=1.1 seed=0] it 234000 data 5.6202e-03 |Th|^2/n 0.9991 a 0.402
+  [g=1.1 seed=0] it 236000 data 2.9282e-03 |Th|^2/n 0.9992 a 0.410
+  [g=1.1 seed=0] it 238000 data 5.3949e-03 |Th|^2/n 0.9994 a 0.406
+  [g=1.1 seed=0] big_beta done in 181.6s
+  [g=1.1 seed=1] resumed at it 220000
+  [g=1.1 seed=1] it 220000 data 5.7776e-03 |Th|^2/n 1.0006 a 0.409
