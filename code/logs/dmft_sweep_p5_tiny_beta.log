@@ -1,0 +1,9 @@
+index=0  g=1.1  gamma_req=2.0  method=anderson  status=converged  n_iter=24  action=-0.001000  cap_active_times=0  check=1
+index=1  g=1.1  gamma_req=3.0  method=continuation  status=converged  n_iter=40  action=-0.002250  cap_active_times=0  check=1
+index=2  g=1.5  gamma_req=2.0  method=g-continuation  status=converged  n_iter=16  action=-0.001000  cap_active_times=0  check=1
+index=3  g=1.5  gamma_req=3.0  method=continuation  status=converged  n_iter=40  action=-0.002250  cap_active_times=0  check=1
+index=4  g=2.0  gamma_req=2.0  method=cold  status=max_iter  n_iter=200  action=104.849414  cap_active_times=10  check=1
+index=5  g=2.0  gamma_req=3.0  method=cold  status=max_iter  n_iter=200  action=73.420972  cap_active_times=13  check=1
+index=6  g=3.0  gamma_req=2.0  method=cold  status=max_iter  n_iter=200  action=-43.607883  cap_active_times=1  check=1
+index=7  g=3.0  gamma_req=3.0  method=cold  status=max_iter  n_iter=200  action=-31135.337613  cap_active_times=7  check=1
+summary -> results/dmft_sweep_p=5/tiny_beta/summary.csv

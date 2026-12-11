@@ -1,0 +1,4 @@
+p=5 g=1.1 gamma=3.0 via gamma: max_iter n_iter=16436 good=False
+p=5 g=1.1 gamma=3.0 via g-down: max_iter n_iter=2000 good=False
+  -> still unsolved, keeping original
+done results/dmft_sweep_p=5/big_beta

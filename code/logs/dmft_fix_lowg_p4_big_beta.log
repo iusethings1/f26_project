@@ -1,0 +1,4 @@
+p=4 g=1.5 gamma=2.0 via cold: converged n_iter=206 good=True
+p=4 g=1.5 gamma=3.0 via gamma: converged n_iter=5284 good=True
+p=4 g=1.1 gamma=2.0 via cold: max_iter n_iter=2000 good=False
+p=4 g=1.1 gamma=2.0 via g-down: converged n_iter=1754 good=True

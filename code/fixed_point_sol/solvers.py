@@ -57,7 +57,6 @@ class FixedPointSolver:
             except torch.linalg.LinAlgError:
                 status = "singular"
                 break
-            z[2 * n_T * n_T:].clamp_(min=0.0)   # keep mu >= 0 after the step
 
         if cuda:
             torch.cuda.synchronize(dev)
@@ -119,7 +118,8 @@ class NewtonKrylovSolver(FixedPointSolver):
     Jacobian-vector products (dF/dz) v come from forward-mode autograd
     (torch.func.jvp), so no Jacobian is formed: memory is ~(gmres_iters + few)
     state vectors. Each Newton step is followed by a backtracking line search on
-    ||R|| that also rejects trial points outside problem.is_valid. The relu in the mu update makes this a semismooth Newton method.
+    ||R|| that also rejects trial points outside problem.is_valid. F is smooth for a fixed active
+    set; ActiveSetSolver changes the active set between Newton solves.
     """
 
     def __init__(self, gmres_iters=30, gmres_tol=1e-4, max_backtracks=8, **kw):
@@ -171,3 +171,47 @@ class NewtonKrylovSolver(FixedPointSolver):
             t *= 0.5
             self.stats["backtracks_total"] += 1
         return z + t * dz
+
+
+class ActiveSetSolver:
+    """Primal-dual active-set loop around an inner solver (same solve(problem, state0) interface).
+
+    The inner solver converges with problem.active (and problem.corner) fixed. Then times where
+    mu < 0 leave the active set (the cap would have to push outward), times where
+    C(t_n, t_n) > d^2 join it (the cap is violated), and the inner solve is repeated until
+    nothing changes. A time that flips back and forth has no stationary point on either piece of
+    the domain; it is made a corner (mu = 0 and C(t_n, t_n) = d^2, see problem.py) and stays one.
+    The starting set is mu > 0 of state0 (default: problem.initial_state(), the beta -> 0 solution).
+    info["corner_times"] lists the corner indices.
+    """
+
+    def __init__(self, inner, max_outer=30, cap_tol=1e-9):
+        self.inner, self.max_outer, self.cap_tol = inner, max_outer, cap_tol
+
+    def solve(self, problem, state0=None):
+        s = state0 if state0 is not None else problem.initial_state()
+        problem.active = s.mu > 0
+        problem.corner = torch.zeros_like(problem.active)
+        flips = torch.zeros(problem.n_T, dtype=torch.long, device=problem.device)
+        n_outer, n_iter, wall = 0, 0, 0.0
+        for n_outer in range(1, self.max_outer + 1):
+            s, info = self.inner.solve(problem, s)
+            n_iter, wall = n_iter + info["n_iter"], wall + info["wall_time_s"]
+            if info["status"] != "converged":
+                break
+            act, cor = problem.active, problem.corner
+            drop = act & (s.mu < 0)
+            add = ~act & ~cor & (torch.diagonal(s.C) > problem.d**2 * (1 + self.cap_tol))
+            add[0] = False
+            if not (drop.any() or add.any()):
+                break
+            flips += (drop | add).long()
+            new_corner = (drop | add) & (flips >= 2)
+            problem.corner = cor | new_corner
+            problem.active = ((act & ~drop) | add) & ~problem.corner
+            s.mu = torch.where(problem.active, s.mu.clamp(min=0), torch.zeros_like(s.mu))
+        else:
+            info["status"] = "active_set_not_settled"
+        info.update(n_iter=n_iter, wall_time_s=wall, n_outer=n_outer, converged=info["status"] == "converged",
+                    corner_times=problem.corner.nonzero().flatten().tolist())
+        return s, info

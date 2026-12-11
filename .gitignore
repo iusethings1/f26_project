@@ -1,5 +1,6 @@
 literature/
 meeting_notes/
 scripts/
-sync.sh
+sync_up.sh
+sync_down.sh
 .vscode

@@ -12,7 +12,7 @@
 \begin{document}
 
     \begin{centering}
-        {\huge \textsc{DMFT as a fixed-point problem}} \
+        {\huge \textsc{DMFT of the capped network}} \
 
         \vspace{0.25cm}
 
@@ -20,73 +20,223 @@
 
     \end{centering}
 
-\section{Starting point}
-We take the action of \texttt{paper.tex} in the $ \beta \rightarrow \infty $ limit, with $ \phi $ the identity,
-\begin{align*}
-    S(\mathbf{C}, \hat{\mathbf{C}}) &= -i \frac{\Delta t^2}{2} \text{Tr} \left( \mathbf{C} \hat{\mathbf{C}} \right) - \frac{\gamma^2}{2} \text{Tr}\left( (\mathbf{Y}^{*})^{T} \mathbf{C}^{-1} \mathbf{Y}^{*} \right) + \log W\left( \mathbf{C}, \hat{\mathbf{C}} \right),
-\end{align*}
-and we add the spherical cap $ C(t_{n}, t_{n}) \leq d^2 $ with a Lagrange multiplier $ \mu(t_{n}) $,
-\begin{align*}
-    \mathcal{L}(\mathbf{C}, \hat{\mathbf{C}}, \mu) &= S(\mathbf{C}, \hat{\mathbf{C}}) - \frac{\Delta t}{2} \sum_{n=1}^{n_{T}} \mu(t_{n}) \left( C(t_{n}, t_{n}) - d^2 \right),
-\end{align*}
-so that in the continuum the constraint term is $ -\frac{1}{2}\int dt\ \mu(t) \left( C(t,t) - d^2 \right) $. All matrices below are $ n_{T} \times n_{T} $ and are indexed by $ t_{1}, \dots, t_{n_{T}} $.
+Notation follows \texttt{paper.tex}: $ \mathbf{C}_{nn'} = C(t_{n}, t_{n'}) $, its conjugate $ \hat{\mathbf{C}} $, $ \mathbf{K} = g^2 \mathbf{C}^{\odot p} + \mathbf{C}^{I} $, $ \bm{\eta} \sim \mathcal{N}(\mathbf{0}, \mathbf{K}) $, the single-site average $ W $, and the action $ S $. The cap is $ C(t_{n}, t_{n}) \leq d^2 $ (the ball constraint of \texttt{paper.tex}). The new ingredient is $ \mu(t_{n}) $, and the point of this note is \emph{where} it enters: in the dynamics, as an extra leak, and not as a reweighting of the single-site measure. Throughout, $ \phi $ is the identity and $ t_{n} = (n-1)\Delta t $, $ n = 1, \dots, n_{T} $.
 
-\section{The single-site measure $ W $ is Gaussian}
-Iterating the discretised single-site dynamics $ x(t_{1}) = x^{0} $, $ x(t_{n}) = (1 - \Delta t) x(t_{n-1}) + \Delta t\, \eta(t_{n-1}) $ gives
+\section{The capped network and its multiplier $ \mu(t_{n}) $}
+
+\paragraph{Step 1: the rule the network follows.} At every Euler step the network first takes the ordinary step, giving the \emph{pre-cap} state
 \begin{align*}
-    \mathbf{x} &= \mathbf{m} + \Delta t\, \mathbf{G} \bm{\eta}, \qquad m_{n} = x^{0} (1 - \Delta t)^{n-1}, \qquad G_{nm} = \begin{cases} (1 - \Delta t)^{n-1-m} & m < n \\ 0 & m \geq n \end{cases}
+    \tilde{x}_{i}(t_{n}) &= (1 - \Delta t) x_{i}(t_{n-1}) + \Delta t\, h_{i}(t_{n-1}), \\
+    h_{i}(t_{n-1}) &= \frac{g}{N^{p/2}} \sum_{i_{1}, \dots, i_{p}} J_{i, i_{1}, \dots, i_{p}} x_{i_{1}}(t_{n-1}) \cdots x_{i_{p}}(t_{n-1}) + \sum_{a} U_{ia} I_{a}(t_{n-1}),
 \end{align*}
-where $ \mathbf{G} $ is the discretised propagator of $ (\partial_{t} + 1) $. The last column of $ \mathbf{G} $ is zero, so $ \eta(t_{n_{T}}) $ never enters and we can take $ \bm{\eta} \sim \mathcal{N}(0, \mathbf{K}) $ with the full $ n_{T} \times n_{T} $ kernel
+and then, only if the pre-cap state is outside the ball, shrinks every neuron by the same factor so that it lands on the boundary:
 \begin{align*}
-    \mathbf{K}(\mathbf{C}) &= g^2 \mathbf{C}^{\odot p} + \mathbf{C}^{I}.
+    x_{i}(t_{n}) &= \min\left( 1, \frac{d}{\sqrt{\tilde{C}(t_{n}, t_{n})}} \right) \tilde{x}_{i}(t_{n}), \qquad \tilde{C}(t_{n}, t_{n}) = \frac{1}{N} \sum_{i} \tilde{x}_{i}(t_{n})^2,
 \end{align*}
-Hence, before the tilt, $ \mathbf{x} \sim \mathcal{N}(\mathbf{m}, \bm{\Sigma}_{0}) $ with
+with $ x_{i}(t_{1}) = x^{0} $. This is what \texttt{dynamics.py} does. Inside the ball nothing happens; the state is never pushed outward.
+
+\paragraph{Step 2: write the shrink factor with $ \mu(t_{n}) $.} Define $ \mu(t_{n}) \geq 0 $ by
 \begin{align*}
-    \bm{\Sigma}_{0}(\mathbf{C}) &= \Delta t^2\, \mathbf{G} \mathbf{K}(\mathbf{C}) \mathbf{G}^{T}.
+    \min\left( 1, \frac{d}{\sqrt{\tilde{C}(t_{n}, t_{n})}} \right) = \frac{1}{1 + \Delta t\, \mu(t_{n})}, \qquad \text{i.e.} \qquad \mu(t_{n}) = \frac{1}{\Delta t} \left( \frac{\sqrt{\tilde{C}(t_{n}, t_{n})}}{d} - 1 \right)_{+},
 \end{align*}
-Defining the real matrix
+so that the capped step reads
+\begin{equation}\label{eq:capped_step}
+    x_{i}(t_{n}) = \frac{(1 - \Delta t) x_{i}(t_{n-1}) + \Delta t\, h_{i}(t_{n-1})}{1 + \Delta t\, \mu(t_{n})}, \qquad n \geq 2.
+\end{equation}
+Multiplying through by $ 1 + \Delta t \mu(t_{n}) $ shows this is the (semi-implicit) Euler step of $ \dot{x}_{i} = -\left( 1 + \mu(t) \right) x_{i} + h_{i} $: the cap is an extra, time-dependent leak $ \mu(t) $ that switches on only while the state presses against the boundary. $ \mu(t_{1}) $ is not needed ($ x(t_{1}) = x^{0} $ is fixed, and we assume $ (x^{0})^2 \leq d^2 $); set $ \mu(t_{1}) = 0 $.
+
+\paragraph{Step 3: the same rule as complementary slackness on the post-cap $ \mathbf{C} $.} With $ C(t_{n}, t_{n}) = \frac{1}{N} \sum_{i} x_{i}(t_{n})^2 $ the post-cap correlation (the order parameter of \texttt{paper.tex}), the value of $ \mu(t_{n}) $ in Step 2 is the unique solution of
+\begin{equation}\label{eq:kkt}
+    \mu(t_{n}) \geq 0, \qquad C(t_{n}, t_{n}) \leq d^2, \qquad \mu(t_{n}) \left( C(t_{n}, t_{n}) - d^2 \right) = 0.
+\end{equation}
+Proof: by Eq.\ (\ref{eq:capped_step}), $ C(t_{n}, t_{n}) = \tilde{C}(t_{n}, t_{n}) / (1 + \Delta t \mu(t_{n}))^2 $, which (with the earlier $ \mu $'s fixed) strictly decreases in $ \mu(t_{n}) $. If $ \tilde{C}(t_{n}, t_{n}) \leq d^2 $, then $ \mu(t_{n}) = 0 $ and $ C(t_{n}, t_{n}) = \tilde{C}(t_{n}, t_{n}) \leq d^2 $. If $ \tilde{C}(t_{n}, t_{n}) > d^2 $, then $ \mu(t_{n}) > 0 $ and $ C(t_{n}, t_{n}) = d^2 $ exactly. Conversely, a strictly decreasing $ C(t_{n}, t_{n}) $ meets these three conditions at exactly one $ \mu(t_{n}) $. Equivalently, (\ref{eq:kkt}) is the single equation $ \min\left( \mu(t_{n}),\ d^2 - C(t_{n}, t_{n}) \right) = 0 $.
+
+\textbf{What is different from the previous version of this note.} There, the single-site step was $ x(t_{n}) = (1 - \Delta t) x(t_{n-1}) + \Delta t \eta(t_{n-1}) $, with no cap, and $ \mu $ appeared only in the action, as $ -\frac{\Delta t}{2} \sum_{n} \mu(t_{n}) (C(t_{n}, t_{n}) - d^2) $. That computes a different ensemble: networks whose \emph{uncapped} trajectories happen to satisfy $ C(t_{n}, t_{n}) \leq d^2 $, the rest getting zero weight. The simulated network is not filtered: every $ \Theta $ keeps its Gibbs weight and its trajectory is shrunk. Below, $ \mu $ enters the single-site dynamics through Eq.\ (\ref{eq:capped_step}) instead.
+
+\section{Making $ \mu(t_{n}) $ an order parameter}
+
+\paragraph{Step 4: why this is needed.} The shrink factor depends on all neurons through $ \tilde{C}(t_{n}, t_{n}) $, so Eq.\ (\ref{eq:capped_step}) as it stands couples every neuron to every other one. It also depends on $ J $, so it would get in the way of the Gaussian average over $ J $. We therefore replace the factor by an integration variable $ \mu(t_{n}) $ \emph{before} averaging over $ \Theta $, in the same way \texttt{paper.tex} replaces $ \frac{1}{N} \sum_{i} x_{i}(t_{n}) x_{i}(t_{n'}) $ by $ \mathbf{C} $.
+
+\paragraph{Step 5: the identity.} For a fixed network and fixed earlier $ \mu(t_{2}), \dots, \mu(t_{n-1}) $, define $ F_{n}(\mu) = \min\left( \mu,\ d^2 - C(t_{n}, t_{n}) \right) $, where $ C(t_{n}, t_{n}) $ is computed from Eq.\ (\ref{eq:capped_step}) with $ \mu(t_{n}) = \mu $. By Step 3, $ F_{n} $ is strictly increasing and vanishes only at the network's true $ \mu(t_{n}) $, so
 \begin{align*}
-    \bm{\Lambda} &\equiv -i \Delta t^2 \hat{\mathbf{C}} \qquad \Longleftrightarrow \qquad \hat{\mathbf{C}} = \frac{i}{\Delta t^2} \bm{\Lambda},
+    1 &= \int d\mu(t_{n})\ \left| F_{n}'\left( \mu(t_{n}) \right) \right|\ \delta\left( \min\left( \mu(t_{n}),\ d^2 - C(t_{n}, t_{n}) \right) \right).
 \end{align*}
-the tilt is $ \exp\left( \frac{i \Delta t^2}{2} \mathbf{x}^{T} \hat{\mathbf{C}} \mathbf{x} \right) = \exp\left( -\frac{1}{2} \mathbf{x}^{T} \bm{\Lambda} \mathbf{x} \right) $, and $ W $ is a Gaussian integral:
+We insert this for $ n = 2, \dots, n_{T} $. The $ \delta $-functions force each integration variable $ \mu(t_{n}) $ to equal the network's actual multiplier. So inside the integral we may use Eq.\ (\ref{eq:capped_step}) with $ \mu(t_{n}) $ as a \emph{number}: the same for every neuron and independent of $ \Theta $.
+
+\paragraph{Step 6: these factors do not enter the action.} The $ \delta $-functions depend on the network only through $ C(t_{n}, t_{n}) $, which becomes the order parameter $ \mathbf{C} $ once the $ \hat{\mathbf{C}} $ identity of \texttt{paper.tex} is inserted. The Jacobians are $ |F_{n}'| = 1 $ (cap inactive) or $ 2 \Delta t\, C(t_{n}, t_{n}) / (1 + \Delta t \mu(t_{n})) $ (cap active), again functions of the order parameters only. There are $ n_{T} - 1 $ such factors, none exponential in $ N $: they contribute $ O(1/N) $ to $ S $ and do not move the saddle point. What they \emph{do} is restrict the integration over $ (\mathbf{C}, \bm{\mu}) $ to the set where Eq.\ (\ref{eq:kkt}) holds at every $ n $.
+
+\section{Disorder average and single-site process}
+
+\paragraph{Step 7: MSRDJ with the capped step.} We enforce Eq.\ (\ref{eq:capped_step}) as written, i.e.\ with the constraint
 \begin{align*}
-    \log W &= -\frac{1}{2} \log \det \left( \mathbf{I} + \bm{\Sigma}_{0} \bm{\Lambda} \right) - \frac{1}{2} \mathbf{m}^{T} \bm{\Lambda} \left( \mathbf{I} + \bm{\Sigma}_{0} \bm{\Lambda} \right)^{-1} \mathbf{m}.
+    x_{i}(t_{n}) - \frac{1}{1 + \Delta t \mu(t_{n})} \left[ (1 - \Delta t) x_{i}(t_{n-1}) + \Delta t h_{i}(t_{n-1}) \right],
 \end{align*}
-Under $ W $, $ \mathbf{x} $ is Gaussian with
+whose gradient in $ x_{i}(t_{n}) $ is unity. As in \texttt{paper.tex}, no Jacobian appears. (Enforcing instead $ (1 + \Delta t \mu) x_{i}(t_{n}) - \dots $ would produce a factor $ \prod_{n} (1 + \Delta t \mu(t_{n}))^{-N} $, which is exponential in $ N $ and would have to be kept.) The exponent of the MSRDJ expression for $ Z $ in \texttt{paper.tex} becomes
 \begin{align*}
-    \mathbf{A} &= \left( \mathbf{I} + \bm{\Sigma}_{0} \bm{\Lambda} \right)^{-1}, \qquad \bar{\mathbf{m}} = \mathbf{A} \mathbf{m}, \qquad \bm{\Sigma} = \mathbf{A} \bm{\Sigma}_{0}, \qquad \left< \mathbf{x} \mathbf{x}^{T} \right>_{W} = \mathbf{A} \bm{\Sigma}_{0} + \bar{\mathbf{m}} \bar{\mathbf{m}}^{T}.
+    & i \sum_{i} \hat{x}_{i}(t_{1}) \left( x_{i}(t_{1}) - x^{0} \right) \\
+    &\quad + i \sum_{i} \sum_{n=2}^{n_{T}} \hat{x}_{i}(t_{n}) \left[ x_{i}(t_{n}) - \frac{(1 - \Delta t) x_{i}(t_{n-1}) + \Delta t h_{i}(t_{n-1})}{1 + \Delta t \mu(t_{n})} \right] \\
+    &\quad + (\text{readout terms, unchanged}).
 \end{align*}
 
-\section{Derivatives of $ \log W $}
-By Price's theorem, $ \frac{\partial \log W}{\partial \bm{\Sigma}_{0}} = \frac{1}{2} \left( \bm{\Lambda} \left< \mathbf{x} \mathbf{x}^{T} \right>_{W} \bm{\Lambda} - \bm{\Lambda} \right) $. Chaining through $ \bm{\Sigma}_{0} = \Delta t^2 \mathbf{G} \mathbf{K} \mathbf{G}^{T} $ and $ \partial K_{nn'} / \partial C_{nn'} = p g^2 C_{nn'}^{p-1} $,
+\paragraph{Step 8: average over $ J $ and $ U $.} Since $ \mu(t_{n}) $ is now a number, the factor $ 1/(1 + \Delta t \mu(t_{n})) $ simply multiplies $ \hat{x}_{i}(t_{n}) $ wherever $ h_{i}(t_{n-1}) $ appears. The Gaussian averages are those of \texttt{paper.tex} with $ \hat{x}_{i}(t_{n}) \to \hat{x}_{i}(t_{n}) / (1 + \Delta t \mu(t_{n})) $:
 \begin{align*}
-    \frac{\partial \log W}{\partial \mathbf{C}} &= \frac{p g^2 \Delta t^2}{2}\, \mathbf{C}^{\odot (p-1)} \odot \left[ \mathbf{G}^{T} \left( \bm{\Lambda} \left< \mathbf{x} \mathbf{x}^{T} \right>_{W} \bm{\Lambda} - \bm{\Lambda} \right) \mathbf{G} \right].
+    f_{J} f_{U} &= \exp\left[ -\frac{\Delta t^2}{2} \sum_{n, n'=2}^{n_{T}} \frac{\hat{\mathbf{x}}_{n}^{T} \hat{\mathbf{x}}_{n'}}{\left( 1 + \Delta t \mu(t_{n}) \right) \left( 1 + \Delta t \mu(t_{n'}) \right)}\, \mathbf{K}_{n-1, n'-1} \right], \qquad \mathbf{K} = g^2 \mathbf{C}^{\odot p} + \mathbf{C}^{I}.
 \end{align*}
-This is the explicit form of the term $ -\frac{1}{2} \left( \left< \bm{\eta} \bm{\eta}^{T} \right>_{W} - \mathbf{K} \right) \frac{\partial \mathbf{K}^{-1}}{\partial \mathbf{C}} $ in \texttt{paper.tex}, since $ \left< \bm{\eta} \bm{\eta}^{T} \right>_{W} - \mathbf{K} = \Delta t^2 \mathbf{K} \mathbf{G}^{T} \left( \bm{\Lambda} \left< \mathbf{x} \mathbf{x}^{T} \right>_{W} \bm{\Lambda} - \bm{\Lambda} \right) \mathbf{G} \mathbf{K} $. Also $ \frac{\partial \log W}{\partial \bm{\Lambda}} = -\frac{1}{2} \left< \mathbf{x} \mathbf{x}^{T} \right>_{W} $, which is the $ \hat{\mathbf{C}} $ saddle.
+Here $ \mathbf{C} $ is the \emph{post-cap} correlation, because $ h_{i}(t_{n-1}) $ is built from the post-cap $ x(t_{n-1}) $. $ f_{V} $ is unchanged, because the readout also uses post-cap $ x $.
+
+\paragraph{Step 9: Hubbard--Stratonovich.} Exactly as in \texttt{paper.tex}, we introduce $ \bm{\eta} \sim \mathcal{N}(\mathbf{0}, \mathbf{K}) $. The $ \hat{x} $ integrals then return the single-site recursion
+\begin{equation}\label{eq:single_site}
+    x(t_{1}) = x^{0}, \qquad x(t_{n}) = \frac{(1 - \Delta t) x(t_{n-1}) + \Delta t\, \eta(t_{n-1})}{1 + \Delta t \mu(t_{n})}, \qquad n \geq 2.
+\end{equation}
+Compared with \texttt{paper.tex}, the only change is the denominator.
+
+\paragraph{Step 10: solve the recursion.} Iterating Eq.\ (\ref{eq:single_site}) gives $ \mathbf{x} = \mathbf{m} + \Delta t\, \mathbf{G} \bm{\eta} $, with
+\begin{align*}
+    m_{n} &= x^{0} (1 - \Delta t)^{n-1} \prod_{j=2}^{n} \frac{1}{1 + \Delta t \mu(t_{j})}, &
+    G_{nm} &= \begin{cases} \displaystyle (1 - \Delta t)^{n-1-m} \prod_{j=m+1}^{n} \frac{1}{1 + \Delta t \mu(t_{j})} & m < n, \\ 0 & m \geq n. \end{cases}
+\end{align*}
+$ \mathbf{G} $ is the propagator of $ \partial_{t} + 1 + \mu(t) $, and $ \mathbf{m} $ is the decay of the initial condition under it. Both depend on $ \bm{\mu} $ only, and both reduce to the uncapped ones when $ \bm{\mu} = 0 $. Hence, before the tilt, $ \mathbf{x} $ is Gaussian with mean $ \mathbf{m} $ and covariance
+\begin{align*}
+    \bm{\Sigma}_{0} &= \Delta t^2\, \mathbf{G} \mathbf{K} \mathbf{G}^{T}.
+\end{align*}
+
+\section{The action}
+
+\paragraph{Step 11: $ W $ now depends on $ \mu $.} Collecting the single-site terms exactly as in \texttt{paper.tex},
+\begin{align*}
+    W\left( \mathbf{C}, \hat{\mathbf{C}}, \bm{\mu} \right) &= \left< \exp\left( \frac{i \Delta t^2}{2} \mathbf{x}^{T} \hat{\mathbf{C}} \mathbf{x} \right) \right>_{\bm{\eta} \sim \mathcal{N}(\mathbf{0}, \mathbf{K})}, \qquad \mathbf{x} = \mathbf{m} + \Delta t\, \mathbf{G} \bm{\eta}.
+\end{align*}
+$ \mathbf{C} $ enters through $ \mathbf{K} $, and $ \bm{\mu} $ enters through $ \mathbf{G} $ and $ \mathbf{m} $.
+
+\paragraph{Step 12: the readout terms.} These are unchanged. Doing the $ \hat{\mathbf{Y}} $ and $ \mathbf{Y} $ saddles of \texttt{paper.tex} gives $ \mathbf{Y} = \left( \mathbf{C} + \frac{n_{T} D_{out}}{\beta} \mathbf{I} \right)^{-1} \mathbf{C} \mathbf{Y}^{*} $, and the readout part of $ S $ becomes $ -\frac{\gamma^2}{2} \text{Tr}\left( \mathbf{Y}^{T} \mathbf{C}^{-1} \mathbf{Y} \right) - \frac{\beta \gamma^2}{2 n_{T} D_{out}} || \mathbf{Y} - \mathbf{Y}^{*} ||^2 $. This depends on $ \mathbf{C} $ but not on $ \bm{\mu} $ or $ \hat{\mathbf{C}} $. Its derivative in $ \mathbf{C} $, at the $ \mathbf{Y} $ saddle, is $ \frac{\gamma^2}{2} \mathbf{C}^{-1} \mathbf{C}^{y} \mathbf{C}^{-1} $ with $ \mathbf{C}^{y} = \mathbf{Y} \mathbf{Y}^{T} $, as in \texttt{paper.tex}. (Note $ \mathbf{C}^{-1} \mathbf{C}^{y} \mathbf{C}^{-1} = \left( \mathbf{C} + \frac{n_{T} D_{out}}{\beta} \mathbf{I} \right)^{-1} \mathbf{Y}^{*} (\mathbf{Y}^{*})^{T} \left( \mathbf{C} + \frac{n_{T} D_{out}}{\beta} \mathbf{I} \right)^{-1} $, which stays finite when $ \mathbf{C} $ is singular.)
+
+\paragraph{Step 13: the partition function.} Altogether,
+\begin{align*}
+    S\left( \mathbf{C}, \hat{\mathbf{C}}, \bm{\mu} \right) &= -i \frac{\Delta t^2}{2} \text{Tr}\left( \hat{\mathbf{C}} \mathbf{C} \right) - \frac{\gamma^2}{2} \text{Tr}\left( \mathbf{Y}^{T} \mathbf{C}^{-1} \mathbf{Y} \right) - \frac{\beta \gamma^2}{2 n_{T} D_{out}} || \mathbf{Y} - \mathbf{Y}^{*} ||^2 + \log W\left( \mathbf{C}, \hat{\mathbf{C}}, \bm{\mu} \right), \\
+    Z &= \int_{\text{Eq.\ (\ref{eq:kkt}) at every } n} \mathcal{D} \mathbf{C}\, \mathcal{D} \hat{\mathbf{C}}\, \mathcal{D} \bm{\mu}\ \exp\left[ N S\left( \mathbf{C}, \hat{\mathbf{C}}, \bm{\mu} \right) + O(1) \right].
+\end{align*}
+There is \emph{no} $ \mu (C - d^2) $ term in $ S $. The cap acts in two places only: in $ W $ through the dynamics, and in the domain of integration.
+
+\section{Saddle point on the constrained domain}
+
+\paragraph{Step 14: which derivatives must vanish.} As $ N \to \infty $, $ Z $ is dominated by a stationary point of $ S $ \emph{within} the domain. By Eq.\ (\ref{eq:kkt}), at each time $ t_{n} $ ($ n \geq 2 $) the domain is locally one of two pieces:
+\begin{itemize}
+    \item \textbf{cap inactive:} $ \mu(t_{n}) = 0 $ is fixed and $ C(t_{n}, t_{n}) < d^2 $ is free, so we need $ \partial S / \partial C(t_{n}, t_{n}) = 0 $;
+    \item \textbf{cap active:} $ C(t_{n}, t_{n}) = d^2 $ is fixed and $ \mu(t_{n}) > 0 $ is free, so we need $ \partial S / \partial \mu(t_{n}) = 0 $, and $ \partial S / \partial C(t_{n}, t_{n}) $ need \emph{not} vanish.
+\end{itemize}
+All off-diagonal entries of $ \mathbf{C} $, and all entries of $ \hat{\mathbf{C}} $, are free in both cases, so for them the usual conditions $ \partial S / \partial \mathbf{C}_{nn'} = 0 $ ($ n \neq n' $) and $ \partial S / \partial \hat{\mathbf{C}} = 0 $ hold.
+
+\paragraph{Step 14b: the corner.} The two pieces meet at the corner $ \mu(t_{n}) = 0 $, $ C(t_{n}, t_{n}) = d^2 $. It can happen that neither piece has a stationary point: the stationary point of the inactive piece lies at $ C(t_{n}, t_{n}) > d^2 $, and that of the active piece at $ \mu(t_{n}) < 0 $, both outside the domain. (This is possible because, once $ \hat{\mathbf{C}} \neq 0 $, the tilted moment $ \left< x(t_{n})^2 \right>_{W} $ need not decrease as $ \mu(t_{n}) $ increases; Step 3's monotonicity is a statement about a single network, not about the tilted measure.) The saddle then sits at the corner itself, with both $ \mu(t_{n}) $ and $ C(t_{n}, t_{n}) $ fixed, and neither $ \partial S / \partial C(t_{n}, t_{n}) = 0 $ nor $ \partial S / \partial \mu(t_{n}) = 0 $ imposed. The single remaining unknown at that time, $ \hat{\mathbf{C}}_{nn} $, is fixed by the diagonal of the $ \hat{\mathbf{C}} $ saddle, $ \left< x(t_{n})^2 \right>_{W} = d^2 $. The consistency condition is that $ S $ increases along both directions that leave the domain:
+\begin{align*}
+    \frac{\partial S}{\partial C(t_{n}, t_{n})} \geq 0, \qquad \frac{\partial S}{\partial \mu(t_{n})} \leq 0 \qquad \text{at a corner}.
+\end{align*}
+Physically, the trained network sits exactly on the boundary at that time, without the cap having to act. This does occur: at $ p = 1 $, $ g = 1.5 $, $ \gamma = 0.5 $, $ \beta = 2000 $, the time $ t = 0.5 $ is a corner, with $ \partial S / \partial C = +0.0055 $ and $ \partial S / \partial \mu = -0.084 $, and the simulated cap there is $ \mu \approx 0.002 $.
+
+\paragraph{Step 15: counting.} At an active time we lose the equation $ \partial S / \partial C(t_{n}, t_{n}) = 0 $ and gain $ \partial S / \partial \mu(t_{n}) = 0 $. We also lose the unknown $ C(t_{n}, t_{n}) $, now fixed at $ d^2 $, and gain the unknown $ \mu(t_{n}) $. So the system stays square. In words, at an active time:
+\begin{itemize}
+    \item $ \partial S / \partial \hat{\mathbf{C}}_{nn} = 0 $, i.e.\ $ \left< x(t_{n})^2 \right>_{W} = d^2 $, determines $ \mu(t_{n}) $: the leak needed to hold the single site on the boundary;
+    \item $ \partial S / \partial \mu(t_{n}) = 0 $ determines $ \hat{\mathbf{C}}_{nn} $, which would otherwise have been fixed by the $ \partial S / \partial C(t_{n}, t_{n}) $ equation.
+\end{itemize}
+
+\section{Evaluating $ W $ and its derivatives}
+
+\paragraph{Step 16: closed form.} The tilt $ \exp\left( \frac{i \Delta t^2}{2} \mathbf{x}^{T} \hat{\mathbf{C}} \mathbf{x} \right) $ is Gaussian in $ \mathbf{x} $. Taking $ \hat{\mathbf{C}} $ purely imaginary at the saddle (so that $ i \hat{\mathbf{C}} $ is real), the Gaussian integral gives
+\begin{align*}
+    \log W &= -\frac{1}{2} \log\det\left( \mathbf{I} - i \Delta t^2 \bm{\Sigma}_{0} \hat{\mathbf{C}} \right) + \frac{i \Delta t^2}{2} \mathbf{m}^{T} \hat{\mathbf{C}} \mathbf{A} \mathbf{m}, \qquad \mathbf{A} = \left( \mathbf{I} - i \Delta t^2 \bm{\Sigma}_{0} \hat{\mathbf{C}} \right)^{-1}.
+\end{align*}
+Under the tilted measure, $ \mathbf{x} $ is Gaussian with mean $ \mathbf{A} \mathbf{m} $ and covariance $ \mathbf{A} \bm{\Sigma}_{0} $, so
+\begin{align*}
+    \left< \mathbf{x} \mathbf{x}^{T} \right>_{W} &= \mathbf{A} \bm{\Sigma}_{0} + \mathbf{A} \mathbf{m} \mathbf{m}^{T} \mathbf{A}^{T}.
+\end{align*}
+
+\paragraph{Step 17: derivative in $ \hat{\mathbf{C}} $.} Differentiating the exponent inside the average, $ \frac{\partial \log W}{\partial \hat{\mathbf{C}}} = \frac{i \Delta t^2}{2} \left< \mathbf{x} \mathbf{x}^{T} \right>_{W} $. Together with $ \partial_{\hat{\mathbf{C}}} \left[ -i \frac{\Delta t^2}{2} \text{Tr}(\hat{\mathbf{C}} \mathbf{C}) \right] = -i \frac{\Delta t^2}{2} \mathbf{C} $, this gives $ \mathbf{C} = \left< \mathbf{x} \mathbf{x}^{T} \right>_{W} $, as in \texttt{paper.tex}.
+
+\paragraph{Step 18: derivative in $ \mathbf{C} $.} $ \mathbf{C} $ enters $ W $ only through $ \bm{\Sigma}_{0} = \Delta t^2 \mathbf{G} \mathbf{K} \mathbf{G}^{T} $. Price's theorem for a Gaussian average gives $ \frac{\partial W}{\partial \bm{\Sigma}_{0}} = \frac{1}{2} \left< \frac{\partial^2}{\partial \mathbf{x} \partial \mathbf{x}^{T}} e^{\frac{i \Delta t^2}{2} \mathbf{x}^{T} \hat{\mathbf{C}} \mathbf{x}} \right> $, and $ \frac{\partial^2}{\partial \mathbf{x} \partial \mathbf{x}^{T}} e^{\frac{i \Delta t^2}{2} \mathbf{x}^{T} \hat{\mathbf{C}} \mathbf{x}} = \left( i \Delta t^2 \hat{\mathbf{C}} - \Delta t^4 \hat{\mathbf{C}} \mathbf{x} \mathbf{x}^{T} \hat{\mathbf{C}} \right) e^{\frac{i \Delta t^2}{2} \mathbf{x}^{T} \hat{\mathbf{C}} \mathbf{x}} $. Hence
+\begin{align*}
+    \frac{\partial \log W}{\partial \bm{\Sigma}_{0}} = \frac{i \Delta t^2}{2} \left( \hat{\mathbf{C}} + i \Delta t^2 \hat{\mathbf{C}} \left< \mathbf{x} \mathbf{x}^{T} \right>_{W} \hat{\mathbf{C}} \right).
+\end{align*}
+Chaining through $ \bm{\Sigma}_{0} $ and $ \partial \mathbf{K}_{nn'} / \partial \mathbf{C}_{nn'} = p g^2 \mathbf{C}_{nn'}^{p-1} $,
+\begin{align*}
+    \frac{\partial \log W}{\partial \mathbf{C}} &= \frac{i p g^2 \Delta t^4}{2}\, \mathbf{C}^{\odot (p-1)} \odot \left[ \mathbf{G}^{T} \left( \hat{\mathbf{C}} + i \Delta t^2 \hat{\mathbf{C}} \left< \mathbf{x} \mathbf{x}^{T} \right>_{W} \hat{\mathbf{C}} \right) \mathbf{G} \right].
+\end{align*}
+This is the same form as in the uncapped theory, but with the capped $ \mathbf{G} $ of Step 10.
+
+\paragraph{Step 19: derivative in $ \mu(t_{n}) $ (new).} The distribution of $ \bm{\eta} $ does not depend on $ \bm{\mu} $; only the map $ \bm{\eta} \mapsto \mathbf{x} $ does. So we can differentiate inside the average:
+\begin{align*}
+    \frac{\partial \log W}{\partial \mu(t_{n})} &= i \Delta t^2 \left< \mathbf{x}^{T} \hat{\mathbf{C}}\, \frac{\partial \mathbf{x}}{\partial \mu(t_{n})} \right>_{W}.
+\end{align*}
+From Eq.\ (\ref{eq:single_site}): $ \mu(t_{n}) $ first affects $ x(t_{n}) $, through $ \frac{\partial x(t_{n})}{\partial \mu(t_{n})} = -\frac{\Delta t}{1 + \Delta t \mu(t_{n})} x(t_{n}) $. This change is then carried forward by the same recursion, $ \frac{\partial x(t_{k})}{\partial \mu(t_{n})} = \frac{1 - \Delta t}{1 + \Delta t \mu(t_{k})} \frac{\partial x(t_{k-1})}{\partial \mu(t_{n})} $ for $ k > n $. Comparing with $ G_{k, n-1} $ in Step 10,
+\begin{align*}
+    \frac{\partial x(t_{k})}{\partial \mu(t_{n})} &= -\Delta t\, x(t_{n})\, G_{k, n-1} \qquad (k \geq n; \text{ zero for } k < n).
+\end{align*}
+In words: shrinking $ x(t_{n}) $ by a fraction $ \Delta t\, \delta\mu $ is the same as a kick $ -\Delta t\, x(t_{n})\, \delta\mu $ injected at time $ t_{n-1} $ and propagated by $ \mathbf{G} $. Substituting,
+\begin{align*}
+    \frac{\partial \log W}{\partial \mu(t_{n})} &= -i \Delta t^3 \sum_{k} G_{k, n-1} \left< (\hat{\mathbf{C}} \mathbf{x})_{k}\, x(t_{n}) \right>_{W} = -i \Delta t^3 \left[ \mathbf{G}^{T} \hat{\mathbf{C}} \left< \mathbf{x} \mathbf{x}^{T} \right>_{W} \right]_{n-1,\, n}.
+\end{align*}
+No other term of $ S $ depends on $ \bm{\mu} $.
+
+(Steps 16--19 were checked numerically: the derivatives against automatic differentiation of the closed-form $ \log W $, and $ \left< \mathbf{x} \mathbf{x}^{T} \right>_{W} $ against Monte Carlo.)
 
 \section{Fixed-point equations}
-Setting $ \partial \mathcal{L} / \partial \hat{\mathbf{C}} = 0 $ and $ \partial \mathcal{L} / \partial \mathbf{C} = 0 $, and using the first equation to replace $ \left< \mathbf{x} \mathbf{x}^{T} \right>_{W} $ by $ \mathbf{C} $ in the second, gives the closed system
+
+Using $ \left< \mathbf{x} \mathbf{x}^{T} \right>_{W} = \mathbf{C} $ (Step 17) inside the other two derivatives, and solving $ \partial S / \partial \mathbf{C} = 0 $ for $ \hat{\mathbf{C}} $, the closed system for $ \left( \mathbf{C}, \hat{\mathbf{C}}, \mu(t) \right) $ is:
 \begin{equation}
 \boxed{
 \begin{aligned}
-    \mathbf{C} &= \mathbf{A} \bm{\Sigma}_{0} + \mathbf{A} \mathbf{m} \mathbf{m}^{T} \mathbf{A}^{T}, \qquad \mathbf{A} = \left( \mathbf{I} - i \Delta t^2 \bm{\Sigma}_{0} \hat{\mathbf{C}} \right)^{-1}, \qquad \bm{\Sigma}_{0} = \Delta t^2 \mathbf{G} \left( g^2 \mathbf{C}^{\odot p} + \mathbf{C}^{I} \right) \mathbf{G}^{T} \\
-    \hat{\mathbf{C}} &= p g^2 \Delta t^2\, \mathbf{C}^{\odot (p-1)} \odot \left[ \mathbf{G}^{T} \left( \hat{\mathbf{C}} + i \Delta t^2 \hat{\mathbf{C}} \mathbf{C} \hat{\mathbf{C}} \right) \mathbf{G} \right] - \frac{i \gamma^2}{\Delta t^2} \mathbf{C}^{-1} \mathbf{C}^{y} \mathbf{C}^{-1} + \frac{i}{\Delta t} \text{diag}\left( \mu \right) \\
-    \mu(t_{n}) &\geq 0, \qquad C(t_{n}, t_{n}) \leq d^2, \qquad \mu(t_{n}) \left( C(t_{n}, t_{n}) - d^2 \right) = 0 \qquad \forall n \in [n_{T}]
+    &\mathbf{C} = \mathbf{A} \bm{\Sigma}_{0} + \mathbf{A} \mathbf{m} \mathbf{m}^{T} \mathbf{A}^{T}, \qquad \mathbf{A} = \left( \mathbf{I} - i \Delta t^2 \bm{\Sigma}_{0} \hat{\mathbf{C}} \right)^{-1}, \\
+    &\bm{\Sigma}_{0} = \Delta t^2\, \mathbf{G} \mathbf{K} \mathbf{G}^{T}, \qquad \mathbf{K} = g^2 \mathbf{C}^{\odot p} + \mathbf{C}^{I} \\[4pt]
+    &\hat{\mathbf{C}}_{nn'} = \left\{ p g^2 \Delta t^2\, \mathbf{C}^{\odot (p-1)} \odot \left[ \mathbf{G}^{T} \left( \hat{\mathbf{C}} + i \Delta t^2 \hat{\mathbf{C}} \mathbf{C} \hat{\mathbf{C}} \right) \mathbf{G} \right] - \frac{i \gamma^2}{\Delta t^2} \mathbf{C}^{-1} \mathbf{C}^{y} \mathbf{C}^{-1} \right\}_{nn'} \\
+    &\qquad\qquad \text{for all } (n, n') \text{ except } n = n' \in \mathcal{A} \\[4pt]
+    &\left[ \mathbf{G}^{T} \hat{\mathbf{C}} \mathbf{C} \right]_{n-1,\, n} = 0 \quad \text{for } n \in \mathcal{A} \qquad (\text{replaces the } (n,n) \text{ entry of the } \hat{\mathbf{C}} \text{ equation}) \\[4pt]
+    &\mu(t_{n}) \geq 0, \qquad C(t_{n}, t_{n}) \leq d^2, \qquad \mu(t_{n}) \left( C(t_{n}, t_{n}) - d^2 \right) = 0, \qquad \mathcal{A} = \left\{ n \geq 2 : \mu(t_{n}) > 0 \right\} \\[4pt]
+    &\text{at a corner } (\mu(t_{n}) = 0,\ C(t_{n}, t_{n}) = d^2, \text{ Step 14b}): \text{ the } (n,n) \text{ entry of the } \hat{\mathbf{C}} \text{ equation is dropped, and } \left< x(t_{n})^2 \right>_{W} = d^2 \text{ fixes } \hat{\mathbf{C}}_{nn}
 \end{aligned}
 }
 \end{equation}
-with $ \mathbf{C}^{y} = \mathbf{Y}^{*} (\mathbf{Y}^{*})^{T} $. Equivalently, in terms of the real matrix $ \bm{\Lambda} = -i \Delta t^2 \hat{\mathbf{C}} $ (the form to iterate numerically),
-\begin{align*}
-    \mathbf{C} &= \left( \mathbf{I} + \bm{\Sigma}_{0} \bm{\Lambda} \right)^{-1} \left( \bm{\Sigma}_{0} + \mathbf{m} \mathbf{m}^{T} \left( \mathbf{I} + \bm{\Lambda} \bm{\Sigma}_{0} \right)^{-1} \right) \\
-    \bm{\Lambda} &= p g^2 \Delta t^2\, \mathbf{C}^{\odot (p-1)} \odot \left[ \mathbf{G}^{T} \left( \bm{\Lambda} - \bm{\Lambda} \mathbf{C} \bm{\Lambda} \right) \mathbf{G} \right] - \gamma^2 \mathbf{C}^{-1} \mathbf{C}^{y} \mathbf{C}^{-1} + \Delta t\, \text{diag}\left( \mu \right).
-\end{align*}
-The multiplier $ \mu $ only shifts the diagonal of $ \bm{\Lambda} $, i.e.\ it acts as an extra time-dependent confining potential $ \frac{\Delta t}{2} \sum_{n} \mu(t_{n}) x(t_{n})^2 $ in the single-site measure, and is fixed by the complementary slackness conditions.
+Here $ \mathbf{G} $ and $ \mathbf{m} $ are the $ \bm{\mu} $-dependent propagator and mean path of Step 10, $ \mathbf{Y} = \left( \mathbf{C} + \frac{n_{T} D_{out}}{\beta} \mathbf{I} \right)^{-1} \mathbf{C} \mathbf{Y}^{*} $, and $ \mathbf{C}^{y} = \mathbf{Y} \mathbf{Y}^{T} $. How each piece is used:
+\begin{itemize}
+    \item The first line is the $ \hat{\mathbf{C}} $ saddle (Step 17). At active times its diagonal entry, $ C(t_{n}, t_{n}) = d^2 $, is the equation that fixes $ \mu(t_{n}) $.
+    \item The second line is the $ \mathbf{C} $ saddle (Steps 12, 18), imposed wherever $ \mathbf{C}_{nn'} $ is free.
+    \item The third line is the $ \bm{\mu} $ saddle (Step 19), imposed at active times only.
+    \item The fourth line says which times are active; the last line handles corners.
+\end{itemize}
+Compared with the previous version: $ \mu $ now sits in $ \mathbf{G} $ and $ \mathbf{m} $ (the dynamics), and the term $ \frac{i}{\Delta t} \text{diag}(\mu) $ in the $ \hat{\mathbf{C}} $ equation is gone. Also, $ \mu \geq 0 $ now follows from the definition of the cap (a shrink factor $ \leq 1 $), not from an assumption about whether $ S $ is a maximum.
+
+\section{Checks}
+
+\paragraph{No cap.} If the cap is inactive at all times, then $ \bm{\mu} = 0 $, $ \mathcal{A} = \emptyset $, and $ \mathbf{G} $, $ \mathbf{m} $ are the uncapped ones. The system reduces to the uncapped DMFT of \texttt{paper.tex}.
+
+\paragraph{$ \beta \to 0 $ (networks drawn from the prior).} Here $ \frac{n_{T} D_{out}}{\beta} \to \infty $, so $ \mathbf{Y} \to 0 $ and the readout term vanishes. Then $ \hat{\mathbf{C}} = 0 $ solves both the $ \hat{\mathbf{C}} $ equation and the $ \bm{\mu} $ equation (both are homogeneous in $ \hat{\mathbf{C}} $). With $ \hat{\mathbf{C}} = 0 $ we get $ \mathbf{A} = \mathbf{I} $ and $ \mathbf{C} = \Delta t^2 \mathbf{G} \mathbf{K} \mathbf{G}^{T} + \mathbf{m} \mathbf{m}^{T} $, with $ \mu(t_{n}) $ chosen at each step so that $ C(t_{n}, t_{n}) = \min(d^2, \text{uncapped value}) $. Because $ \mathbf{G} $ is causal, this can be solved forward in time. It is the large-$ N $ limit of a random capped network, and it agrees with the $ N = 1000 $, $ p = 1 $ simulations ($ 50 $ prior draws, $ \gamma = 0.5 $) to within $ \approx 1.5 $ seed standard errors:
+\begin{center}
+\begin{tabular}{c|ccc}
+    $ g $ & $ ||\mathbf{C}_{\text{this note}} - \mathbf{C}_{RNN}||_{F} / ||\mathbf{C}_{RNN}||_{F} $ & previous version & seed s.e. \\ \hline
+    1.1 & 0.049 & 0.049 & 0.033 \\
+    1.5 & 0.025 & 0.60 & 0.019 \\
+    2.0 & 0.031 & 0.69 & 0.024 \\
+    3.0 & 0.043 & 0.78 & 0.030
+\end{tabular}
+\end{center}
+The $ \mu(t_{n}) $ it predicts also matches the simulated cap (e.g.\ $ g = 3 $: $ 1.16, 1.44, 1.61 $ against $ 1.16, 1.44, 1.62 $ at $ t = 0.5, 1, 1.5 $). At $ g = 1.1 $ the cap is barely active, so both versions coincide there.
+
+\paragraph{Trained networks ($ \beta = 2000 $).} Here $ \hat{\mathbf{C}} \neq 0 $ and the $ \bm{\mu} $ equation is non-trivial. Solved with \texttt{fixed\_point\_sol} (\texttt{scripts/dmft\_capped\_vs\_rnn\_p1.py}), compared with Langevin chains at $ N = 1000 $ ($ 3 $ seeds, iterations $ 1.8 $--$ 3.6 \times 10^{5} $):
+\begin{center}
+\begin{tabular}{c|ccc}
+    $ g $ & $ ||\mathbf{C}_{\text{this note}} - \mathbf{C}_{RNN}||_{F} / ||\mathbf{C}_{\text{this note}}||_{F} $ & previous version & seed s.e. \\ \hline
+    1.1 & 0.009 & 0.035 & 0.005 \\
+    1.5 & 0.009 & 0.180 & 0.007 \\
+    2.0 & 0.010 & 0.264 & 0.007 \\
+    3.0 & 0.013 & 0.353 & 0.007
+\end{tabular}
+\end{center}
+$ \mu(t) $ again matches the simulated cap (e.g.\ $ g = 3 $: $ 1.29, 1.69, 1.89 $ against $ 1.30, 1.70, 1.91 $). At $ g = 1.5 $, $ t = 0.5 $ is a corner (Step 14b).
 
 \section{Assumptions and caveats}
 \begin{enumerate}
-    \item The sign convention $ \mu \geq 0 $ assumes the saddle is a maximum of $ S $ along the real $ \mathbf{C} $ directions, so that the cap is imposed by KKT on $ \max_{\mathbf{C}} S $ subject to $ C(t,t) \leq d^2 $.
-    \item The saddle value of $ \hat{\mathbf{C}} $ is taken to be purely imaginary, so that $ \bm{\Lambda} $ is real and symmetric, and $ \mathbf{I} + \bm{\Sigma}_{0} \bm{\Lambda} $ is assumed invertible (it is if $ \bm{\Lambda} \succeq 0 $).
-    \item Since $ x(t_{1}) = x^{0} $ deterministically, the first row of $ \mathbf{C} $ is $ x^{0} \bar{\mathbf{m}}^{T} $. If $ x^{0} = 0 $ then $ \mathbf{C} $ is singular and $ \mathbf{C}^{-1} \mathbf{C}^{y} \mathbf{C}^{-1} $ is only defined if $ y^{*}_{a}(t_{1}) = 0 $; otherwise one must keep $ \beta $ finite, i.e.\ use $ \left( \mathbf{C} + \frac{n_{T} D_{out}}{\beta} \mathbf{I} \right)^{-1} $. The cap at $ t_{1} $ also requires $ (x^{0})^2 \leq d^2 $.
+    \item $ \hat{\mathbf{C}} $ is purely imaginary at the saddle, and $ \mathbf{I} - i \Delta t^2 \bm{\Sigma}_{0} \hat{\mathbf{C}} $ is invertible with positive spectrum, so that $ W $ is normalisable.
+    \item The cap factor is the same for all neurons and self-averaging as $ N \to \infty $, which is why it can be replaced by the order parameter $ \bm{\mu} $ (Steps 4--6). At finite $ N $ it fluctuates by $ O(N^{-1/2}) $; these fluctuations are not in the theory.
+    \item Since $ x(t_{1}) = x^{0} $ is deterministic, $ \mathbf{C} $ is singular when $ x^{0} = 0 $, and only the finite-$ \beta $ form of $ \mathbf{C}^{-1} \mathbf{C}^{y} \mathbf{C}^{-1} $ (Step 12) is safe. We assume $ (x^{0})^2 \leq d^2 $ and set $ \mu(t_{1}) = 0 $. In the simulations $ x^{0} = d = 1 $, so $ t_{1} $ sits exactly on the boundary but is not dynamical.
+    \item The simulations put the loss on $ t_{2}, \dots, t_{n_{T}} $ only. To match, restrict the readout term to that block of $ \mathbf{C} $ (and use $ n_{T} - 1 $ in place of $ n_{T} $ in the ridge).
+    \item The cap is non-smooth (a kink at the boundary), so the active set $ \mathcal{A} $ is part of the solution. A solver has to determine it, e.g.\ via the equivalent equation $ \min\left( \mu(t_{n}),\ d^2 - C(t_{n}, t_{n}) \right) = 0 $.
 \end{enumerate}
 
 \end{document}

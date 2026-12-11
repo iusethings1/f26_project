@@ -69,7 +69,7 @@ class TrainConfig:
     iters: int = 20000          # training iterations (paper: 75000)
     burn_in: int = 2000         # iterations to discard before treating chain as equilibrated
     n_seeds: int = 1            # independent runs to average statistics over
-    grad_clip: float | None = 1.0   # gradient-norm clip (None disables)
+    grad_clip: float | None = None  # gradient-norm clip (None disables; clipping the ridge term breaks Gibbs sampling)
     seed: int = 0               # base RNG seed
     log_every: int = 500        # iterations between loss prints
     method: str = "langevin"    # 'langevin' (primary) or 'gd' (Adam feasibility fallback)

@@ -1,0 +1,481 @@
+\documentclass[reprint,
+%superscriptaddress,
+%groupedaddress,
+%unsortedaddress,
+%runinaddress,
+%frontmatterverbose, 
+%preprint,
+%preprintnumbers,
+%nofootinbib,
+%nobibnotes,
+%bibnotes,
+ amsmath,amssymb,
+ aps,
+%pra,
+%prb,
+%rmp,
+%prstab,
+%prstper,
+%floatfix,
+]{revtex4-2}
+\usepackage{graphicx}% Include figure files
+\usepackage{dcolumn}% Align table columns on decimal point
+\usepackage{bm}
+\usepackage{float}
+\usepackage[capitalize]{cleveref}
+
+\begin{document}
+
+\preprint{APS/123-QED}
+
+\title{Dynamics, mean-field theory and task performance of linear recurrent\\neural networks with $ p>1 $ connections per neuron}
+\author{A. Chaudhary}
+\affiliation{Physics Department, MIT.}
+\date{\today}
+
+\begin{abstract}
+
+    The dynamics of recurrent neural networks with pairwise interactions and nonlinear $ \tanh $ activation functions have been studied in detail \cite{clark2026} and their dynamical mean-field theory has been derived and analysed. However, the equations cannot be expressed in closed form due to non-Gaussianity of the resulting single-neuron statistics, and hence require expensive Monte Carlo integration. In the paper, it was suggested to study the dynamics of generalised $ p $-neuron networks with $ p $ neurons contributing to each input term. We train these networks on a toy sine wave task, and find poor generalisation for a subset of $ p $ for which it is computationally feasible to train. We derive the dynamical mean-field theory. We further solve the resulting fixed-point problems for the order parameters and analyse the resulting spectra. Further directions of work are discussed.
+
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+Biological neural networks such as those in the brain are modelled as recurrent neural networks (RNNs) due to the nature of neuronal connection \cite{mcculloch1943} with the following dynamics \cite{sompolinsky1988}:
+\begin{equation}
+\begin{aligned}
+    \tau \frac{dx_{i}}{dt} &= -x_{i}(t) + \frac{g}{\sqrt{N}} \sum_{i=1}^{N} J_{ij} \phi\left( x_{j}(t) \right)  + \sum_{a=1}^{D_{in}} U_{ia}I_{a}(t)
+\end{aligned}
+\end{equation}
+and output
+\begin{equation}
+\begin{aligned}
+    y_{a}(t) = \frac{1}{N} \sum_{i=1}^{N} V_{ia} x_{i}(t)
+\end{aligned}
+\end{equation}
+where $ \tau = 1 $ is a time constant, $ x_{i} $ is the activation of neuron $ i $, $ N $ is the number of neurons, $ g $ is a gain factor affecting how chaotic the network is, $ J_{ij} $ is the pairwise coupling between neurons $ i, j $, $ \phi $ is the activation function, $ U_{ia} $ is the input strength to neuron $ i $ from input channel $ a $, $ I_{a} $ is the input strength from channel $ a $, $ D_{in} $ is the dimension of the input, $ y_{a} $ is the output, $ D_{out} $ is the output dimension, and $ V_{ia} $ is the output contribution of neuron $ i $ to channel $ a $. Here $ J, U, V $ are all randomly initialised from $ \mathcal{N}(0, 1) $. A key innovation in \cite{clark2026} was the introduction of a term I call the task-correlation coefficient $ \gamma $ such that the output can be written:
+\begin{equation}\label{eq:y_constr}
+\begin{aligned}
+    y_{a}(t) = \frac{1}{N \gamma} \sum_{i=1}^{N} V_{ia} x_{i}(t).
+\end{aligned}
+\end{equation}
+
+The lower $ \gamma $ is, the less task-dependent structure the network will have, and it was found that networks trained with $ \gamma \rightarrow 0^+ $ on a macaque reaching task \cite{clark2026} successfully exhibit the required outputs, but the responses of the individual neurons do not match those observed from macaques. It was found that an intermediate regime of $ \gamma $ results in the best reproduction of biological data.
+
+Further, see that when $ \phi\left( \cdot \right) = \tanh\left( \cdot \right)  $, the single-neuron statistics are no longer Gaussian (we shall go into further detail in the derivation) and hence it is computationally expensive to numerically solve the fixed-point problem (which we will also go into detail in the derivation). However, when $ \phi(x) = x $, the single-neuron statistics remain Gaussian, with the caveat that the network can only simulate linear functions. Further note we can expand $ \tanh(x) = x - x^3/3 + \dots $, and this motivates the question: what if we find a way to leverage this to create a "polynomial" approximation such that the single-neuron statistics remain Gaussian, and analysis becomes much cheaper?
+
+We hence introduce the concept of the $ p $-neuron generalisation, with the dynamics
+\begin{equation}
+\begin{aligned}
+    \dot{x}_{i_{0}} &= - x_{i_{0}} + \frac{g}{N^{p/2}}\sum_{i_{1}, \dots, i_{p}}^{} J_{i_{0}, \dots, i_{p}} x_{i_{1}}\dots x_{i_{p}} \\
+                       &\quad + \sum_{a=1}^{D_{in}} U_{ia}I_{a}
+\end{aligned}
+\end{equation}
+where the explicit time dependence has been removed for brevity. See that this network can now simulate nonlinear functions for $ p > 1 $.
+
+\subsection{Training}
+How are these networks trained? We introduce as a loss the energy function
+\begin{equation}
+\begin{aligned}
+    E(\Theta) &= \frac{N \gamma^2}{2 D_{out}T} \int_{0}^{T} dt \ \sum_{a=1}^{D_{out}}\left( y_{a}(t) - y_{a}^{*}(t) \right) ^2 \\ 
+              &\quad + \frac{1}{2 \beta} ||\Theta||^2
+\end{aligned}
+\end{equation}
+with $ y_{a}^{*} $ being the expected output, trained under the Langevin learning rule
+\begin{equation}
+\begin{aligned}
+    \frac{d \Theta}{ds} &= - \nabla_{\Theta} E(\Theta) + \sqrt{\frac{2}{\beta}}\ \xi(s)
+\end{aligned}
+\end{equation}
+where $ \beta $ is a "learning rate" and can be thought of as an inverse temperature, and $ \xi(s) $ is white noise, and $ \Theta $ is a column vector including all values of $ J, U, V $. We consider the equilibrium limit, i.e. $ s\rightarrow \infty $.
+
+\section{Task performance}
+The natural question to ask now is: how does the network perform on small tasks? We plot the performance of, as a benchmark, a $ p=1 $ $ \tanh $ network on the toy sine task with $ g=1.5 $, $ \gamma=0.5 $ and $ N=64 $. Then we plot the performance of $ p=2, 3 $ with the same other parameters.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.3\textwidth]{sine_tanh_p1.png}
+    \caption{Plot for $ p=1 $.}
+    \label{fig:p1_tanh_sin}
+\end{figure}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.3\textwidth]{sine_linear_p2.png}
+    \caption{Plot for $ p=2 $}
+    \label{fig:p2_lin_sin}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.3\textwidth]{sine_linear_p3.png}
+    \caption{Plot for $ p=3 $}
+    \label{fig:sin_lin_p3}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.3\textwidth]{sine_linear_p13.png}
+    \caption{Plot for network that is a sum of $ p=1 $ and $ p=3 $}
+    \label{fig:sin_lin_p13}
+\end{figure}
+
+I did not plot higher values of $ p $ due to computational constraints, since the number of terms in the matrix scales like $ N^{p+1} $.
+
+Observe that the network successfully generalises for $ p=1 $ with a tanh activation but fails to do so for observed $ p>1 $ with a linear activation. The reason why is unclear to us, and may have to do with the way that the network has been bounded, which is by a hard cap such that
+\begin{equation}\label{eq:cap}
+\begin{aligned}
+    \frac{1}{N} ||\mathbf{x}||^2 \leq d^2.
+\end{aligned}
+\end{equation}
+
+Hence, I decided to focus instead on the dynamical mean-field theory (DMFT) of such networks.
+
+\section{Dynamical mean-field Theory}
+DMFT is a method that, in the thermodynamic limit, given the dynamics, priors and learning rules, finds the stationary distribution and expresses the dynamics of a single "typical" neuron. We do this in the following steps:
+\begin{enumerate}
+    \item Compute the equilibrium distribution and express the partition function $ Z $;
+    \item Discretise the dynamics;
+    \item Write $ Z $ as an integral of an exponential of an extensive action $ S $;
+    \item Determine the saddle-point equations;
+    \item Solve the resulting fixed-point problem.
+\end{enumerate}
+
+\subsection{Computing $ Z $ and discretising dynamics}
+It can be shown, using the Fokker-Planck equation, that the Langevin learning rule is stationary for the Gibbs distribution $ P(\Theta) \propto \exp\left( -\beta E(\Theta) \right)  $ \cite{li2017}. Hence we can write the partition function $ Z $ as:
+\begin{equation}
+\begin{aligned}
+    Z &= \int d \Theta\ \exp\left[ -\beta E(\Theta) \right].
+\end{aligned}
+\end{equation}
+
+We now attempt to discretise the dynamics as such, such that we consider $ n_{T} $ steps of $ \Delta t $ each such that $ n_{T} \Delta t = T $. Then we have
+\begin{equation}\label{eq:x_constr}
+\begin{aligned}
+    x_{i_{0}}(t_{n}) &= \left( 1 - \Delta t \right) x_{i_{0}}(t_{n-1}) \\
+                     &\quad + \Delta t\Big( \frac{g}{N^{p/2}}\sum_{i_{1}, \dots, i_{p}}^{} J_{i_{0}, \dots, i_{p}} x_{i_{1}}\left( t_{n-1} \right) \dots x_{i_{p}}(t_{n-1}) \\
+                     &\quad + \sum_{a=1}^{D_{in}} U_{ia}I_{a}(t_{n-1}) \Big)
+\end{aligned}
+\end{equation}
+and 
+\begin{equation}
+\begin{aligned}
+    y_{a}(t_{n}) = \frac{1}{N \gamma} \sum_{i=1}^{N} V_{ia} x_{i}(t_{n}).
+\end{aligned}
+\end{equation}
+
+\subsection{MSRDJ}
+
+Now, we make use of the Martin-Siggia-Rose-De Dominics-Janssen formalism, where we use the FOurier transforms of delta functions to enforce constraints. This ultimately allows us to decouple dynamics of the neurons and produces the action function. We can also write:
+\begin{equation}
+\begin{aligned}
+    E(\Theta) = E_{loss} + \frac{1}{2 \beta} ||\Theta||^2.
+\end{aligned}
+\end{equation}
+Hence, we can write
+\begin{equation}\label{eq:Z_expr}
+\begin{aligned}
+    Z &= \int d \Theta\ \exp\left[ -\beta E(\Theta) \right] \\
+    &= \int d \Theta\ \exp\left[ - \beta E_{loss} \right] \cdot \exp \left[ - \frac{1}{2} ||\Theta||^2 \right] \\
+    &= \left< \exp\left[ - \beta E_{loss} \right]  \right>_\Theta.
+\end{aligned}
+\end{equation}
+We now define $ \mathcal{D} \bm{x} = \prod_{n=1}^{n_{T}} \frac{dx(t_{n})}{\sqrt{2 \pi}} $, and applying the constraints in Equation \ref{eq:x_constr} and Equation \ref{eq:y_constr}, we can write, by using the identity
+\begin{equation}
+\begin{aligned}
+    1 = \frac{1}{2 \pi} \int d \hat{x} e^{i \hat{x} x} \int dx\ e^{-i \hat{x} x} \delta\left( x \right).
+\end{aligned}
+\end{equation}
+
+Also, notice the constraints are all linear with gradient unity, and hence we do not worry about derivatives when evaluating the integral.
+
+We therefore expand the constraints and the energy terms, and substitute them into Equation \ref{eq:Z_expr}:
+
+\begin{equation}\label{eq:bigZ}
+\begin{aligned}
+Z &= \Big\langle \int \mathcal{D}\boldsymbol{x} \int \mathcal{D}\hat{\boldsymbol{x}}
+     \int \mathcal{D}\boldsymbol{y} \int \mathcal{D}\hat{\boldsymbol{y}}\\
+  &\quad \exp\Big\{ i\sum_{i=1}^{N} \hat{x}_i(t_1)\, \left( x_{i}\left( t_{1} \right) -x^{0} \right)  \\
+  &\quad + i\sum_{i=1}^{N}\sum_{n=2}^{n_T} \hat{x}_i(t_n)
+     \Big[ x_i(t_n) - (1-\Delta t)\,x_i(t_{n-1})\\
+  &\quad - \Delta t\Big(\frac{g}{N^{p/2}}\sum_{i_{1}, \dots, i_{p}}^{N} J_{i, i_{1}, \dots, i_{p}}\,x_{i_{1}}\left( t_{n-1} \right) \dots x_{i_{p}}(t_{n-1})\\
+  &\quad + \sum_{a=1}^{D_{\mathrm{in}}} U_{ia}\, I_a(t_{n-1})\Big)\Big] \\
+  &\quad - iN\sum_{a=1}^{D_{\mathrm{out}}}\sum_{n=1}^{n_T} \Delta t\,\hat{y}_a(t_n)
+     \Big(y_a(t_n) - \frac{1}{N\gamma}\sum_{i=1}^{N} V_{ia}\,x_i(t_n)\Big) \\
+  &\quad - \frac{\beta N\gamma^{2}}{2\,n_T D_{\mathrm{out}}}
+     \sum_{a=1}^{D_{\mathrm{out}}}\sum_{n=1}^{n_T}
+     \big(y_a(t_n) - y_a^{\star}(t_n)\big)^{2}\Big\}\Big\rangle_{\Theta}.
+\end{aligned}
+\end{equation}
+
+We now define the order parameter $ C(t_{n}, t_{n'}) = \mathbf{C}_{nn'} = \frac{1}{N} \sum_{i}^{} x_{i}(t_{n}) x_{i}(t_{n'}) $, which is an $ n_{T} \times n_{T} $ matrix that expresses the correlation in neuron activations between times $ t_{n} $ and $ t_{n'} $. Hence, we can introduce the identity
+\begin{equation}
+\begin{aligned}
+    1 &= \int D \hat{C} D C  \exp\Big[ -i \frac{N \Delta t^2}{2} \sum_{n,n'=1}^{n_{T}} \hat{\mathbf{C}}_{nn'} \Big( \mathbf{C}_{nn'} \\
+      &\quad - \frac{1}{N} \sum_{i}^{} x_{i}(t_{n}) x_{i}(t_{n'}) \Big)  \Big]\\
+      &= \int D \hat{C} D C \exp\left[ - i \frac{\Delta t^2}{2} \left( N \text{ Tr}\left( \hat{\mathbf{C}} \mathbf{C} \right) + \mathbf{x}^{T} \hat{\mathbf{C}} \mathbf{x} \right)   \right] .
+\end{aligned}
+\end{equation}
+where the $ i \frac{N \Delta t^2}{2} $ term arises from normalisation of $ \hat{\mathbf{C}} $.
+
+We have thus introduced the conjugate fields $ \hat{x} $, $ \hat{y} $ and $ \hat{\mathbf{C}} $ to the partition function. The rest that comes after from here till the final equation will be mostly math tricks. 
+
+One of these math tricks is to average out terms containing $ J, U, V $ against the measures $ \exp\left[ -\frac{1}{2}\left( |J|^2 + |V|^2 + |U|^2 \right)  \right] = \exp\left[ -\frac{1}{2} |\Theta|^2 \right] $. We use the Gaussian integral identity, defining
+\begin{align*}
+    f_{J} &= \int dJ\ \exp\left[ -\frac{1}{2}||J||^2 \right]  \exp\left[ -i \sum_{i_{0}, \dots, i_{p}}^{} J_{i_{0}, \dots, i_{p}} A_{i_{0}, \dots, i_{p}} \right] \\
+    f_{U} &= \int dU\ \exp\left[ -\frac{1}{2}||U||^2 \right]\exp\left[ -i \sum_{i, a}^{N, D_{in}} U_{ia} B_{ia} \right] \\
+    f_{V} &= \int dV\ \exp\left[ -\frac{1}{2}||V||^2 \right] \exp\left[ i\sum_{i, a}^{N, D_{out}} V_{ia} F_{ia} \right]
+\end{align*}
+
+where
+
+\begin{align*}
+    A_{i_{0}, \dots, i_{p}} &= \Delta t \sum_{n=2}^{n_{T}} \hat{x}_{i_{0}}(t_{n}) \frac{g}{N^{p/2}} x_{i_{1}}\left( t_{n-1} \right) \dots x_{i_{p}}(t_{n-1})\\
+    B_{ia} &= \Delta t \sum_{n=2}^{n_{T}}\hat{x}_{i}(t_{n}) I_{a}(t_{n-1})\\
+    F_{ia} &= \frac{\Delta t}{\gamma} \sum_{n=1}^{n_{T}} \hat{y}_{a}(t_{n}) x_{i}(t_{n}).
+\end{align*}
+
+Hence, we can write
+
+\begin{equation}
+\begin{aligned}
+    f_{J} &= \exp \left[ - \frac{g^2 \Delta t^2}{2} \sum_{n=n'=2}^{n_{T}} \hat{\mathbf{x}}_{n}^{T} \hat{\mathbf{x}}_{n'} (\mathbf{C}_{n-1, n'-1})^{p}  \right].
+\end{aligned}
+\end{equation}
+where $ \hat{\mathbf{x}}_{n} $ is the $ N \times 1 $ vector of the values of $ \hat{x}_{i} $ at time $ t_{n} $,
+
+\begin{equation}
+\begin{aligned}
+    f_{U} &= \exp \left[ - \frac{\Delta t^2}{2} \sum_{n,n'=2}^{n_{T}} \hat{\mathbf{x}}_{n}^{T} \hat{\mathbf{x}}_{n'} (\mathbf{C}^{I}_{n-1, n'-1})\right] 
+\end{aligned}
+\end{equation}
+where $ \mathbf{C}^{I}_{nn'} = \frac{1}{N} \sum_{a=1}^{D_{in}} I_{a}(t_{n}) I_{a}(t_{n'}) $, and
+
+\begin{equation}
+\begin{aligned}
+    f_{V} &= \exp \left[ -\frac{N \Delta t^2}{2 \gamma^2} \text{ Tr} \left( \hat{\mathbf{Y}}^{T} \mathbf{C} \hat{\mathbf{Y}} \right)  \right] .
+\end{aligned}
+\end{equation}
+
+Now we define $ \mathbf{K} = g^2 \mathbf{C}^{\odot p} + \mathbf{C}^{I} $, and so 
+\begin{equation}
+\begin{aligned}
+    f_{U} f_{J} &= \exp \left[ - \frac{\Delta t^2}{2} \sum_{n,n'=2}^{n_{T}} \hat{\mathbf{x}}_{n}^{T} \hat{\mathbf{x}}_{n'} (\mathbf{K}_{n-1, n'-1})\right] \\
+    &= \int d \bm{\eta} \left( (2 \pi)^{n_{T}-1} \text{ det}(\mathbf{K}) \right)^{-1/2}  \\
+    &\quad \cdot \exp\left[ - \frac{1}{2} \bm{\eta}^{T} \mathbf{K} \bm{\eta} - i \Delta t \hat{\mathbf{x}}^{T} \bm{\eta} \right]
+\end{aligned}
+\end{equation}
+by Hubbard-Stratonovich.
+
+Hence the recurrence relation in the activation becomes
+\begin{equation}
+\begin{aligned}
+    x_{i}(t_{n}) = (1 - \Delta t) x_{i}(t_{n-1}) + \Delta t \eta_{i}(t_{n-1}).
+\end{aligned}
+\end{equation}
+Isolating the terms depending on $ x $, $ \hat{x} $ and $ \eta $ into $ W $, we get
+\begin{equation}
+\begin{aligned}
+    W = \left< \exp\left( \frac{i \Delta t^2}{2} \mathbf{x}^{T} \hat{\mathbf{C}} \mathbf{x} \right)  \right>_{\bm{\eta} \sim \mathcal{N}(\mathbf{0}, \mathbf{K})}
+\end{aligned}
+\end{equation}
+since all the constraints integrate to $ 1 $.
+
+Then, we also have the $ \beta E_{loss} $ term, which can be written $ \frac{\beta \gamma^2}{2 n_{T} D_{out}} ||\mathbf{Y} - \mathbf{Y}^{*} ||^2 $, and we have the $ \sum_{a=1}^{D_{out}} \sum_{n=1}^{n_{T}} \hat{y}_{a}(t_{n}) y_{a}(t_{n}) = \text{Tr}\left( \hat{\mathbf{Y}}^{T} \mathbf{Y} \right)  $. This accounts for all the terms in the action. Hence, we now add up all the extensive terms:
+
+\begin{equation}
+\begin{aligned}
+    S &= -i \frac{\Delta t^2}{2} \text{ Tr}\left( \hat{\mathbf{C}} \mathbf{C} \right) - i \Delta t \text{ Tr}\left( \hat{\mathbf{Y}}^{T} \mathbf{Y} \right) \\
+      &\quad - \frac{\Delta t^2}{2 \gamma^2} \text{Tr}\left( \hat{\mathbf{Y}}^{T} \mathbf{C} \hat{\mathbf{Y}} \right) - \frac{\beta \gamma^2}{2n_{T} D_{out}}||\mathbf{Y} - \mathbf{Y}^{*}||^2\\
+      &\quad + \log W\left( \mathbf{C}, \hat{\mathbf{C}} \right)
+\end{aligned}
+\end{equation}
+and we finally reach
+\begin{equation}
+\begin{aligned}
+    Z = \int \mathcal{D} \mathbf{C} \mathcal{D} \hat{\mathbf{C}} \mathcal{D} \bm{y} \mathcal{D} \hat{\bm{y}} \exp \left[ N S \right] .
+\end{aligned}
+\end{equation}
+
+\subsection{Formulating the saddle-point equations}
+We take the saddle points at 
+\begin{equation*}
+\begin{aligned}
+    \frac{\partial S}{\partial \mathbf{C}} = \frac{\partial S}{\partial \hat{\mathbf{C}}} = \frac{\partial S}{\partial \mathbf{Y}} = \frac{\partial S}{\partial \hat{\mathbf{Y}}} = 0.
+\end{aligned}
+\end{equation*}
+
+We have
+\begin{equation}
+\begin{aligned}
+    \frac{\partial S}{\partial \hat{\mathbf{Y}}} &= -i \Delta t \mathbf{Y} - \frac{\Delta t^2}{\gamma^2} \mathbf{C \hat{Y}} = 0
+\end{aligned}
+\end{equation}
+
+and hence
+\begin{align}
+    \hat{\mathbf{Y}} &= - \frac{i \gamma^2}{\Delta t} \mathbf{C}^{-1} \mathbf{Y}.
+\end{align}
+
+Substituting, 
+\begin{align}
+    \frac{\partial S}{\partial \mathbf{Y}} &= -\gamma^2 \mathbf{C}^{-1} \mathbf{Y} - \frac{\beta \gamma^2}{n_{T} D_{out}} \left( \mathbf{Y} - \mathbf{Y}^{*} \right) = 0
+\end{align}
+ 
+so 
+\begin{equation}
+\begin{aligned}
+    \mathbf{Y} &= \left( \mathbf{C} + \frac{n_{T}D_{out}}{\beta} \mathbf{I} \right)^{-1} \mathbf{C} \mathbf{Y}^{*}.
+\end{aligned}
+\end{equation}
+such that $ \mathbf{Y} \rightarrow \mathbf{Y}^{*} $ as $ \beta \rightarrow \infty $.
+
+Hence,
+\begin{equation}
+\begin{aligned}
+    \frac{\partial S}{\partial \mathbf{C}} &= -i \frac{\Delta t^2}{2} \hat{\mathbf{C}} - \frac{1}{2} \left( \left< \bm{\eta} \bm{\eta}^{T} \right>_W - \mathbf{K} \right) \frac{\partial \mathbf{K}^{-1}}{\partial \mathbf{C}} \\
+                                           &\quad + \frac{\gamma^2}{2} \left( \mathbf{C}^{-1} \mathbf{C}^{y} \mathbf{C}^{-1} \right)
+\end{aligned}
+\end{equation}
+where $ \mathbf{C}^{y} = \mathbf{Y} \mathbf{Y}^{T} $. So,
+\begin{equation}
+\begin{aligned}
+    \hat{\mathbf{C}} &= \frac{i}{\Delta t^2} \left( \left< \bm{\eta}\bm{\eta}^{T} \right>_W - \mathbf{K} \right) \frac{\partial \mathbf{K}^{-1}}{\partial \mathbf{C}}\\ 
+    &\quad - i \frac{\gamma^2}{\Delta t^2} \left( \mathbf{C}^{-1} \mathbf{C}^{y} \mathbf{C}^{-1} \right).
+\end{aligned}
+\end{equation}
+
+Finally,
+\begin{equation}
+\begin{aligned}
+    \frac{\partial S}{\partial \hat{\mathbf{C}}} &= -i \frac{\Delta t^2}{2} \mathbf{C} + i\frac{\Delta t^2}{2} \left< \mathbf{x} \mathbf{x}^{T} \right>_W
+\end{aligned}
+\end{equation}
+so that
+\begin{equation}
+\begin{aligned}
+    \mathbf{C} &= \left< \mathbf{x} \mathbf{x}^{T} \right>_W.
+\end{aligned}
+\end{equation}
+This, along with the ball constraint in Equation \ref{eq:cap}, forms the set of equations we need to solve. We hence need to solve for $ \mathbf{C}, \hat{\mathbf{C}}, \mu(t) $ where $ \mu(t) $ is the Lagrange multiplier associated with the ball constraint.
+
+\section{Simulation}
+We used the Newton-Krylov fixed-point method \cite{knoll2004} with warm-starts from prior solutions if necessary, i.e. since we conducted a sweep over $ g, \gamma $ values, and suppose the solver failed to converge at some $ \gamma = \gamma_{f} $, then we use a previous solution $ \gamma_{s} < \gamma_{f} $ that converged, and slowly increment $ \gamma $ till it reaches $ \gamma_{f} $ (and the same way for $ g $). We used Claude Opus 5.5 to code and set up the solver. We first, as a sanity check, solved for the DMFT for $ p=1 $, and computed $ \mathbf{C} $ for that, and a trained network with $ N = 1000 $. We did so for both small $ \beta = 10^{-3} $ and large $ \beta = 2000 $. These two values were arbitrarily chosen.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{dmft_c_high_beta_p1.png}
+    \caption{$ \mathbf{C} $ using the DMFT solver for $ \beta = 2000 $ and $ p=1 $.}
+    \label{fig:dmft_c_high_beta_p1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{spectrum_c_high_beta_p1.png}
+    \caption{Spectrum of $ \mathbf{C} $ using the DMFT solver for $ \beta = 2000 $ and $ p=1 $.}
+    \label{fig:spectrum_c_high_beta_p1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{dmft_c_low_beta_p1.png}
+    \caption{$ \mathbf{C} $ using the DMFT solver for $ \beta = 10^{-3} $ and $ p=1 $.}
+    \label{fig:dmft_c_low_beta_p1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{spectrum_c_low_beta_p1.png}
+    \caption{Spectrum of $ \mathbf{C} $ using the DMFT solver for $ \beta = 10^{-3} $ and $ p=1 $.}
+    \label{fig:spectrum_c_low_beta_p1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{dmft-rnn.png}
+    \caption{Diagram of $ \mathbf{C}_{DMFT} - \mathbf{C}_{RNN} $ for $ \gamma = 0.5 $. Notice that differences are much bigger for smaller $ \beta $, likely due to numerical instabilities when taking the inverse to compute $ \mathbf{Y} $.}
+    \label{fig:dmft-rnn}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{dmft_c_high_beta_p3.png}
+    \caption{$ \mathbf{C} $ using DMFT solver for $ \beta = 2000 $ and $ p=3 $.}
+    \label{fig:dmft_c_high_beta_p3}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{spectrum_c_high_beta_p3.png}
+    \caption{Spectrum of $ \mathbf{C} $ using the DMFT solver for $ \beta = 2000 $ and $ p=3 $.}
+    \label{fig:spectrum_c_high_beta_p3}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{spectrum_c_high_beta_p5.png}
+    \caption{Spectrum of $ \mathbf{C} $ using the DMFT solver for $ \beta = 2000 $ and $ p=5 $.}
+    \label{fig:spectrum_c_high_beta_p5}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{spectrum_c_high_beta_p6.png}
+    \caption{Spectrum of $ \mathbf{C} $ using the DMFT solver for $ \beta = 2000 $ and $ p=6 $.}
+    \label{fig:spectrum_c_high_beta_p6}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.35\textwidth]{dmft_c_high_beta_p5.png}
+    \caption{$ \mathbf{C} $ using DMFT solver for $ \beta = 2000 $ and $ p=5 $.}
+    \label{fig:dmft_c_high_beta_p5}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.35\textwidth]{dmft_c_high_beta_p6.png}
+    \caption{$ \mathbf{C} $ using DMFT solver for $ \beta = 2000 $ and $ p=6 $.}
+    \label{fig:dmft_c_high_beta_p6}
+\end{figure}
+
+Further, we compute the alignment
+\begin{align*}
+     a = \frac{1}{|\mathbf{y}^{*}|^2 \text{ Tr}\left( \mathbf{C} \right) } \cdot \mathbf{y}^{T} \mathbf{C} \mathbf{y}
+\end{align*}
+and the participation ratio
+\begin{align*}
+    PR = \frac{\left( \text{Tr}\left( \mathbf{C} \right) \right)^2 }{\text{Tr}\left( \mathbf{C}^2 \right) }.
+\end{align*}
+The alignment is a measure of how much the variance of $ \mathbf{C} $ lies along $ \mathbf{y}^{*} $. The participation ratio is a measure of how spread out the eigenvalues are -- the more spread out the lower the PR.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.4\textwidth]{alignment_p1.png}
+    \caption{Alignment and participation ratio for $ p=1 $.}
+    \label{fig:alignment_p1}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.4\textwidth]{alignment_p3.png}
+    \caption{Alignment and participation ratio for $ p=3 $.}
+    \label{fig:alignment_p3}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.4\textwidth]{alignment_p5.png}
+    \caption{Alignment and participation ratio for $ p=5 $.}
+    \label{fig:alignment_p5}
+\end{figure}
+\section{Conclusions and future work}
+In this project, we took a $ p $-neuron generalisation of linear recurrent neural networks, and analysed them through the lens of DMFT. We hence formulated the action-maximising solution as a fixed-point problem, and hence, due to the closed-form nature of the problem, were able to iterate to a solution quickly. We observe that, for odd $ p $, the diagrams seem to have more contrast between the orange and the blue stripes than that of even $ p $. We further observe that the eigenvalue spectrum of $ \mathbf{C} $ seems to peak much more strongly for higher $ p $.
+
+In terms of further work, the author is working on simulating more values of $ p $, and attempting a Hermite expansion of $ W $ when $ \phi\left( \cdot \right) = \tanh\left( \cdot \right)  $ for $ p=1 $, and use the insights from the above data to inform these.
+
+I would like to thank Prof. Ila Fiete and the 9.49 teaching team for their time and guidance. I would like to thank my friend David DeCoursy for inspiring me to take on this project. I would also like to thank Prof. Mehran Kardar for his invaluable comments.
+
+\bibliography{F26_project}
+\end{document}
+

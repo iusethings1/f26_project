@@ -7,8 +7,13 @@ Example (all 20 points of the p=3 sweep, as run by scripts/dmft_sweep_p3.sbatch)
 The grid comes from scripts/sweep_sine.py (single source of truth), and the setup
 matches the simulations: Euler grid t = 0, dt, ..., T (n_T = T/dt + 1), x(0) = x0
 for every neuron, readout loss only on t > 0, cap radius d, gamma = 0 run at
---gamma0-eps. Each point is solved by Newton-Krylov from a cold start. If that
-fails, the fallbacks are tried in order until one succeeds:
+--gamma0-eps. Each point is solved by Newton-Krylov inside the active-set loop
+(solvers.ActiveSetSolver). At beta <= 1 the first solve starts cold from the beta -> 0
+solution; at beta > 1 the first solve is a beta-continuation: warm-started solves along a
+geometric beta ladder from 1e-3 up to --beta, starting from the beta -> 0 solution (cold
+Newton at beta = 2000 usually fails). If that fails, the fallbacks are tried in order
+until one succeeds:
+  0. cold Newton (only when the first solve was the beta-continuation);
   1. gamma-continuation: warm-started Newton solves from the last good gamma of the
      same g row up to the target in steps <= --gamma-step (gamma runs upward in a row);
   2. g-continuation: the same from the last good g at this gamma, steps <= --g-step;
@@ -35,7 +40,7 @@ import torch
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 
-from fixed_point_sol import AndersonSolver, DMFTProblem, NewtonKrylovSolver
+from fixed_point_sol import ActiveSetSolver, AndersonSolver, DMFTProblem, NewtonKrylovSolver
 from pbody_rnn.tasks import sine_wave_target
 from sweep_sine import G_VALUES, GAMMA_VALUES
 
@@ -103,10 +108,33 @@ def continuation(g, gamma, start, a, along="gamma"):
     for k in range(1, n_steps + 1):
         v = v0 + (v1 - v0) * k / n_steps
         P = make_problem(g, v, a) if along == "gamma" else make_problem(v, gamma, a)
-        s, info = NewtonKrylovSolver(tol=a.tol, max_iter=a.max_iter, verbose_every=0).solve(P, s)
+        s, info = ActiveSetSolver(NewtonKrylovSolver(tol=a.tol, max_iter=a.max_iter, verbose_every=0)).solve(P, s)
         n_iter, wall = n_iter + info["n_iter"], wall + info["wall_time_s"]
         if not is_good(s, info):
             break
+    info["n_iter"], info["wall_time_s"] = n_iter, wall
+    return P, s, info
+
+
+def beta_continuation(g, gamma, a, beta0=1e-3):
+    """Warm-started solves from the beta -> 0 solution at beta0 up to a.beta on a geometric
+    ladder (ratio grows after a success, shrinks after a failure). Returns (problem, state, info)
+    at a.beta, or of the last good beta with status 'continuation_stalled' if it never got there."""
+    at = lambda b: make_problem(g, gamma, argparse.Namespace(**{**vars(a), "beta": b}))
+    P = at(beta0)
+    s = P.initial_state()
+    b, ratio, n_iter, wall, info = beta0, 2.0, 0, 0.0, {"status": "not_started"}
+    while b < a.beta and ratio > 1.01:
+        b_try = min(a.beta, b * ratio)
+        P_try = at(b_try)
+        s_try, info = ActiveSetSolver(NewtonKrylovSolver(tol=a.tol, max_iter=a.max_iter, verbose_every=0)).solve(P_try, s)
+        n_iter, wall = n_iter + info["n_iter"], wall + info["wall_time_s"]
+        if is_good(s_try, info):
+            P, s, b, ratio = P_try, s_try, b_try, min(ratio * 1.5, 4.0)
+        else:
+            ratio = math.sqrt(ratio)
+    if b < a.beta:
+        info = dict(info, status="continuation_stalled", residuals=info.get("residuals", []))
     info["n_iter"], info["wall_time_s"] = n_iter, wall
     return P, s, info
 
@@ -127,16 +155,23 @@ def main():
             g, gamma_req = grid[i]
             gamma = gamma_req if gamma_req > 0 else a.gamma0_eps
             P = make_problem(g, gamma, a)
-            s, info = NewtonKrylovSolver(tol=a.tol, max_iter=a.max_iter, verbose_every=0).solve(P)
-            method = "cold"
-            fallbacks = []
+            if a.beta > 1:
+                P, s, info = beta_continuation(g, gamma, a)
+                method = "beta-continuation"
+                fallbacks = [("cold", lambda: (lambda Pc: (Pc,) + ActiveSetSolver(NewtonKrylovSolver(
+                    tol=a.tol, max_iter=a.max_iter, verbose_every=0)).solve(Pc))(make_problem(g, gamma, a)))]
+            else:
+                s, info = ActiveSetSolver(NewtonKrylovSolver(tol=a.tol, max_iter=a.max_iter, verbose_every=0)).solve(P)
+                method = "cold"
+                fallbacks = []
             if g in last_ok and last_ok[g][0] < gamma:
                 fallbacks.append(("continuation", lambda: continuation(g, gamma, last_ok[g], a)))
             if gamma in last_ok_g and last_ok_g[gamma][0] < g:
                 fallbacks.append(("g-continuation",
                                   lambda: continuation(g, gamma, last_ok_g[gamma], a, along="g")))
-            fallbacks.append(("anderson", lambda: (P,) + AndersonSolver(
-                m=5, damping=0.05, tol=a.tol, max_iter=a.anderson_iter, verbose_every=0).solve(P)))
+            fallbacks.append(("anderson", lambda: (lambda Pa: (Pa,) + ActiveSetSolver(AndersonSolver(
+                m=5, damping=0.05, tol=a.tol, max_iter=a.anderson_iter, verbose_every=0)).solve(Pa))(
+                make_problem(g, gamma, a))))
             for name, run in fallbacks:
                 if is_good(s, info):
                     break
