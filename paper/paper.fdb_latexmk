@@ -1,14 +1,14 @@
 # Fdb version 4
-["bibtex paper"] 1797038880.50952 "paper.aux" "paper.bbl" "paper" 1797038883.38279 0
+["bibtex paper"] 1797040242.96704 "paper.aux" "paper.bbl" "paper" 1797040245.81945 0
   "./F26_project.bib" 1796968035.36508 16478 440546f32a97aa6a6e3b0b6f85911948 ""
-  "./paperNotes.bib" 1797038883.07814 104 4d8bb863c86f3d7b03a471e9d4707f34 ""
+  "./paperNotes.bib" 1797040245.52005 104 4d8bb863c86f3d7b03a471e9d4707f34 ""
   "/usr/share/texlive/texmf-dist/bibtex/bst/revtex/apsrev4-2.bst" 1601932770 69609 e9dea59f0e753ccda3ddc8f5806d846d ""
-  "paper.aux" 1797038883.07722 14253 498ba0a1ac1dbd843145b0b0bead0bbc "pdflatex"
+  "paper.aux" 1797040245.51921 14370 e9c089af1007538b88cf80fd440aca05 "pdflatex"
   (generated)
   "paper.bbl"
   "paper.blg"
   (rewritten before read)
-["pdflatex"] 1797038880.60358 "paper.tex" "paper.pdf" "paper" 1797038883.38308 0
+["pdflatex"] 1797040243.04602 "paper.tex" "paper.pdf" "paper" 1797040245.81973 0
   "../code/plots/N1000_sweep_p1/C_DMFT_minus_RNN_gamma0.5_capped.png" 1797026484.07497 120737 40e8a8a4ebb9baa83ef026102385ed9e ""
   "../code/plots/dmft_sweep_p=1/alignment_PR.png" 1797030469.72682 92753 0df85802b9a3a9001c3aa691235e80b6 ""
   "../code/plots/dmft_sweep_p=1/big_beta/C_heatmaps.png" 1797030460.45296 135292 004dcdbe32fdcc3244118b5c61c189fb ""
@@ -168,10 +168,10 @@
   "/usr/share/texmf/web2c/texmf.cnf" 1707919699 40399 f2c302f7d2af602abb742093540a5834 ""
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1760124022.77677 5472669 54eaf61a88b6b7896ebd0dac973cb29c ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1760124148 8212752 d508c4afa6d2b9da3d2a1859db7ee347 ""
-  "paper.aux" 1797038883.07722 14253 498ba0a1ac1dbd843145b0b0bead0bbc "pdflatex"
-  "paper.bbl" 1797038880.59946 5584 04988b8bc2d23ef8b4a089f1023e12e9 "bibtex paper"
-  "paper.out" 1797038883.07794 2936 bfaeafe2c35d19ac70b1f4825e37cade "pdflatex"
-  "paper.tex" 1797038876.57886 32866 2e741d001e60a76e64acbfc34b345abd ""
+  "paper.aux" 1797040245.51921 14370 e9c089af1007538b88cf80fd440aca05 "pdflatex"
+  "paper.bbl" 1797040243.04255 5584 04988b8bc2d23ef8b4a089f1023e12e9 "bibtex paper"
+  "paper.out" 1797040245.51986 3072 13ca54552a7e07d003985a7696742ca9 "pdflatex"
+  "paper.tex" 1797040227.75832 33840 eb7c0e6db165c53b7a359b2c49f35e7e ""
   "sine_linear_p13.png" 1796958119.15707 113299 34f591e622b3ad0a673d51084bd80d64 ""
   "sine_linear_p2.png" 1796944523.55012 109566 83adb34dfe1dbf9c64be2a19caecd56b ""
   "sine_linear_p3.png" 1796958052.04254 121320 3eb94572c3ee39ae6dbd9d0077c1e1f8 ""

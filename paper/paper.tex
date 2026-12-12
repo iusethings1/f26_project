@@ -314,11 +314,12 @@ and we finally reach
 We take the saddle points at 
 \begin{equation*}
 \begin{aligned}
-    \frac{\partial S}{\partial \mathbf{C}} = \frac{\partial S}{\partial \hat{\mathbf{C}}} = \frac{\partial S}{\partial \mathbf{Y}} = \frac{\partial S}{\partial \hat{\mathbf{Y}}} = 0.
+    \frac{\partial S}{\partial \mathbf{C}} = \frac{\partial S}{\partial \hat{\mathbf{C}}} = \frac{\partial S}{\partial \mathbf{Y}} = \frac{\partial S}{\partial \hat{\mathbf{Y}}} = \frac{\partial S}{\partial \bm{\mu}} = 0
 \end{aligned}
 \end{equation*}
 
-Here, we must consider if the saddle points result in the following cases:
+subject to:
+
 \begin{enumerate}
     \item $ \mathbf{C} $ is constrained, in which case $ \frac{\partial S}{\partial \mathbf{C}} $ need not be zero, but $ \frac{\partial S}{\partial \bm{\mu}} = 0 $, and recall only the diagonal of $ \mathbf{C} $ is constrained such that $ \hat{\mathbf{C}}_{nn} $ is determined by $ \frac{\partial S}{\partial \bm{\mu}} = 0 $
     \item $ \mathbf{C} $ is within the allowed region and is not constrained, in which case $ \frac{\partial S}{\partial \mathbf{C}} = 0 $.
@@ -378,8 +379,18 @@ so that
 \end{equation}
 where we define $ \left< \cdot \right>_W $ as the expectation taken against $ W $ as a measure. This, along with the ball constraint in Equation \ref{eq:cap}, forms the set of equations we need to solve. We hence need to solve for $ \mathbf{C}, \hat{\mathbf{C}}, \mu(t) $.
 
+Next, we want to solve $ \frac{\partial S}{\partial \bm{\mu}} = 0 $. Here, the only term that depends on $ \bm{\mu} $ is $ W $. Hence,
+\begin{align*}
+    \frac{\partial S}{\partial \bm{\mu}_{n}} &= \frac{\partial \log W}{\partial \bm{\mu}}\\
+    &= i \Delta t^2 \left< \mathbf{x}^{T} \hat{\mathbf{C}} \frac{\partial \mathbf{x}}{\partial \bm{\mu}_{n}} \right>_W.
+\end{align*}
+Here see that $ \mu(t_{n}) $ affects $ \mathbf{x}(t_{k}) $ only if $ k \geq n $. Recalling the recursion relation $ \frac{\partial x(t_{k})}{\partial \mu(t_{n})} = \frac{1 - \Delta t}{1 + \Delta t \mu(t_{k})} \frac{\partial x(t_{k-1})}{\partial \mu(t_{n})} $ for $ k > n $. Hence defining a propagator $ G_{kn} $ such that $ \frac{\partial x(t_{k})}{\partial \mu(t_{n})} = - \Delta t x(t_{n}) G_{kn} $ we then get
+\begin{align*}
+    \frac{\partial S}{\partial \mu(t_{n})} &= - i \Delta t^3 \sum_{k}^{} G_{kn} \left< \left( \hat{\mathbf{C}} \mathbf{x} \right)_{k} x(t_{n}) \right>_W.
+\end{align*}
+
 \section{Simulation}
-We used an exact Newton fixed point network with warm-starts from prior solutions if necessary, i.e. since we conducted a sweep over $ g, \gamma $ values, and suppose the solver failed to converge at some $ \gamma = \gamma_{f} $, then we use a previous solution $ \gamma_{s} < \gamma_{f} $ that converged, and slowly increment $ \gamma $ till it reaches $ \gamma_{f} $ (and the same way for $ g $). We used Claude Opus 5.5 to code and set up the solver. We first, as a sanity check, solved for the DMFT for $ p=1 $, and computed $ \mathbf{C} $ for that, and a trained network with $ N = 1000 $. We did so for both small $ \beta = 10^{-3} $ and large $ \beta = 2000 $. These two values were arbitrarily chosen. Also, greyed-out plots in the graph are $ (g, \gamma) $ pairs that failed to converge.
+We used an exact Newton fixed point solver with warm-starts from prior solutions if necessary, i.e. since we conducted a sweep over $ g, \gamma $ values, and suppose the solver failed to converge at some $ \gamma = \gamma_{f} $, then we use a previous solution $ \gamma_{s} < \gamma_{f} $ that converged, and slowly increment $ \gamma $ till it reaches $ \gamma_{f} $ (and the same way for $ g $). We used Claude Opus 5.5 to code and set up the solver. We first, as a sanity check, solved for the DMFT for $ p=1 $, and computed $ \mathbf{C} $ for that, and a trained network with $ N = 1000 $. We did so for both small $ \beta = 10^{-3} $ and large $ \beta = 2000 $. These two values were arbitrarily chosen. Also, greyed-out plots in the graph are $ (g, \gamma) $ pairs that failed to converge.
 
 \subsection{Heatmaps and spectra of $ \mathbf{C} $}
 
@@ -602,6 +613,7 @@ In this project, we took a $ p $-neuron generalisation of linear recurrent neura
 
 In terms of further work, the author is working on simulating more values of $ p $, and attempting a Hermite expansion of $ W $ when $ \phi\left( \cdot \right) = \tanh\left( \cdot \right)  $ for $ p=1 $, and use the insights from the above data to inform these. The author is quite hopeful that this will lead to more insights. The github with the information and other such work is at \href{https://github.com/iusethings1/f26_project}{this repository} and is updated frequently. Please note that code was entirely written by Claude.
 
+\section{Acknowledgements}
 
 I would like to thank Prof. Ila Fiete and the 9.49 teaching team for their time and guidance. I would like to thank my friend David DeCoursy for inspiring me to take on this project and pursue statistical mechanics in general. I would like to thank Prof. Mehran Kardar for his invaluable comments, and both him and Prof. Leonid Mirny for teaching me statistical physics in a biological context. I would also like to thank the Office of Research Computing and Data for their services providing compute resources. Lastly, I would like to thank Dr Tobias Galla for his fantastic notes on DMFT \cite{galla2024} which were absolutely invaluable.
 
