@@ -132,6 +132,16 @@ class DMFTProblem:
         self.active = mu > 0
         return DMFTState(C, Lam, mu)
 
+    def boundary_state(self):
+        """Cold start on the active branch: C = d^2 I (C(t_1, t_1) = x0^2), Lam = 0, mu = 0, and the
+        cap active at every t > 0 (sets self.active). Reaches trained solutions that the beta -> 0
+        start cannot, e.g. where the untrained activity decays to zero."""
+        C = self.d**2 * self.eye.clone()
+        C[0, 0] = self.x0**2
+        self.active = torch.ones(self.n_T, dtype=torch.bool, device=self.device)
+        self.active[0] = False
+        return DMFTState(C, torch.zeros_like(C), torch.zeros(self.n_T, device=self.device, dtype=self.dtype))
+
     def update(self, s: DMFTState) -> DMFTState:
         """One application of the fixed-point map F, with the active set self.active held fixed."""
         C, Lam, mu = s.C, s.Lam, s.mu

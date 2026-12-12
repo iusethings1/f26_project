@@ -1,0 +1,7 @@
+p=4 g=1.1 gamma=2.0 via cold: max_iter n_iter=300 good=False
+p=4 g=1.1 gamma=2.0 via g-down: max_iter n_iter=387 good=False
+  -> still unsolved, keeping original
+p=4 g=1.1 gamma=3.0 via cold: max_iter n_iter=300 good=False
+p=4 g=1.1 gamma=3.0 via g-down: max_iter n_iter=349 good=False
+  -> still unsolved, keeping original
+done results/dmft_capped_sweep_p=4/big_beta

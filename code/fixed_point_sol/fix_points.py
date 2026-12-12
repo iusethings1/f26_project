@@ -22,7 +22,7 @@ import types
 import torch
 
 sys.path.insert(0, os.path.dirname(__file__))
-from sweep import NewtonKrylovSolver, continuation, is_good, make_problem, min_eig
+from sweep import ActiveSetSolver, DenseNewtonSolver, continuation, is_good, make_problem, min_eig
 from fixed_point_sol import DMFTState  # noqa: E402 (path set by sweep)
 
 
@@ -70,8 +70,8 @@ def main():
             if last is not None:
                 tries.append(("gamma", lambda: continuation(g, gamma, last, a)))
             else:
-                tries.append(("cold", lambda: (lambda P: (P,) + NewtonKrylovSolver(
-                    tol=a.tol, max_iter=a.max_iter, verbose_every=0).solve(P))(make_problem(g, gamma, a))))
+                tries.append(("cold", lambda: (lambda P: (P,) + ActiveSetSolver(DenseNewtonSolver(
+                    tol=a.tol, max_iter=a.max_iter, verbose_every=0)).solve(P))(make_problem(g, gamma, a))))
             above = sorted((x for x in rows if x["gamma_req"] == r["gamma_req"] and float(x["g"]) > g
                             and x["check"] == "0"), key=lambda x: float(x["g"]))
             if above:

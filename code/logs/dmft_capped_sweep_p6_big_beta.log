@@ -1,0 +1,9 @@
+index=0  g=1.1  gamma_req=2.0  method=beta-continuation  status=continuation_stalled  n_iter=2632  action=-7.002970  cap_active_times=0  check=1
+index=1  g=1.1  gamma_req=3.0  method=beta-continuation  status=continuation_stalled  n_iter=4444  action=-10.073342  cap_active_times=0  check=1
+index=2  g=1.5  gamma_req=2.0  method=boundary  status=converged  n_iter=35  action=-7.884925  cap_active_times=7  check=0
+index=3  g=1.5  gamma_req=3.0  method=beta-continuation  status=continuation_stalled  n_iter=2430  action=-3.157251  cap_active_times=0  check=1
+index=4  g=2.0  gamma_req=2.0  method=beta-continuation  status=converged  n_iter=45  action=-8.509075  cap_active_times=20  check=0
+index=5  g=2.0  gamma_req=3.0  method=beta-continuation  status=converged  n_iter=49  action=-15.987655  cap_active_times=20  check=0
+index=6  g=3.0  gamma_req=2.0  method=beta-continuation  status=converged  n_iter=46  action=-9.350050  cap_active_times=20  check=0
+index=7  g=3.0  gamma_req=3.0  method=beta-continuation  status=converged  n_iter=51  action=-17.096223  cap_active_times=20  check=0
+summary -> results/dmft_capped_sweep_p=6/big_beta/summary.csv

@@ -6,7 +6,7 @@
 %Control: page (0) single
 %Control: year (1) truncated
 %Control: production of eprint (0) enabled
-\begin{thebibliography}{6}%
+\begin{thebibliography}{5}%
 \makeatletter
 \providecommand \@ifxundefined [1]{%
  \@ifx{#1\undefined}
@@ -61,9 +61,6 @@
 \bibitem [{\citenamefont {Li}\ \emph {et~al.}(2017)\citenamefont {Li}, \citenamefont {Han}, \citenamefont {Chai}, \citenamefont {Wang}, \citenamefont {Zhang}, \citenamefont {Chen}, \citenamefont {Liu},\ and\ \citenamefont {Shao}}]{li2017}%
   \BibitemOpen
   \bibfield  {author} {\bibinfo {author} {\bibfnamefont {D.}~\bibnamefont {Li}}, \bibinfo {author} {\bibfnamefont {X.}~\bibnamefont {Han}}, \bibinfo {author} {\bibfnamefont {Y.}~\bibnamefont {Chai}}, \bibinfo {author} {\bibfnamefont {C.}~\bibnamefont {Wang}}, \bibinfo {author} {\bibfnamefont {Z.}~\bibnamefont {Zhang}}, \bibinfo {author} {\bibfnamefont {Z.}~\bibnamefont {Chen}}, \bibinfo {author} {\bibfnamefont {J.}~\bibnamefont {Liu}},\ and\ \bibinfo {author} {\bibfnamefont {J.}~\bibnamefont {Shao}},\ }\bibfield  {title} {\bibinfo {title} {Stationary state distribution and efficiency analysis of the {{Langevin}} equation via real or virtual dynamics},\ }\href {https://doi.org/10.1063/1.4996204} {\bibfield  {journal} {\bibinfo  {journal} {The Journal of Chemical Physics}\ }\textbf {\bibinfo {volume} {147}},\ \bibinfo {pages} {184104} (\bibinfo {year} {2017})}\BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Knoll}\ and\ \citenamefont {Keyes}(2004)}]{knoll2004}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {D.~A.}\ \bibnamefont {Knoll}}\ and\ \bibinfo {author} {\bibfnamefont {D.~E.}\ \bibnamefont {Keyes}},\ }\bibfield  {title} {\bibinfo {title} {Jacobian-free {{Newton}}--{{Krylov}} methods: A survey of approaches and applications},\ }\href {https://doi.org/10.1016/j.jcp.2003.08.010} {\bibfield  {journal} {\bibinfo  {journal} {Journal of Computational Physics}\ }\textbf {\bibinfo {volume} {193}},\ \bibinfo {pages} {357} (\bibinfo {year} {2004})}\BibitemShut {NoStop}%
 \bibitem [{\citenamefont {Galla}(2024)}]{galla2024}%
   \BibitemOpen
   \bibfield  {author} {\bibinfo {author} {\bibfnamefont {T.}~\bibnamefont {Galla}},\ }\href {https://doi.org/10.48550/arXiv.2405.14289} {\bibinfo {title} {Generating-functional analysis of random {{Lotka-Volterra}} systems: {{A}} step-by-step guide}} (\bibinfo {year} {2024}),\ \Eprint {https://arxiv.org/abs/2405.14289} {arXiv:2405.14289 [cond-mat.dis-nn]} \BibitemShut {NoStop}%

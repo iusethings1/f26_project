@@ -316,6 +316,18 @@ Turns out the old DMFT was wrong! Since in my code we implement that the neurona
     \tilde{x}_{i_{0}}(t_{n}) = \left( 1 - \Delta t \right) x_{i_{0}}(t_{n-1}) + \Delta t\left( \frac{g}{N^{p/2}}\sum_{i_{1}, \dots, i_{p}}^{} J_{i_{0}, \dots, i_{p}} x_{i_{1}}\left( t_{n-1} \right) \dots x_{i_{p}}(t_{n-1}) + \sum_{a=1}^{D_{in}} U_{ia}I_{a}(t_{n-1}) \right) .
 \end{align*}
 
-The step to rescale it is written as $ \mathbf{x} \leftarrow \min\left( 1, \frac{d}{\sqrt{\tilde{\mathbf{C}}_{nn}}} \right)  \mathbf{x} $ where $ \tilde{\mathbf{C}}_{nn'}= \frac{1}{N} \sum_{i}^{} \tilde{x}_{i}(t_{n}) \tilde{x}_{i}(t_{n'}) $.
+The step to rescale it is written as $ \mathbf{x} \leftarrow \min\left( 1, \frac{d}{\sqrt{\tilde{\mathbf{C}}_{nn}}} \right)  \mathbf{x} $ where $ \tilde{\mathbf{C}}_{nn'}= \frac{1}{N} \sum_{i}^{} \tilde{x}_{i}(t_{n}) \tilde{x}_{i}(t_{n'}) $
+
+Define now:
+
+\begin{align*}
+    \mu(t_{n}) &= \frac{1}{\Delta t} \left( \frac{\sqrt{\tilde{\mathbf{C}}_{nn}}}{d} - 1 \right) _+
+\end{align*}
+such that
+\begin{align*}
+    x_{i}(t_{n}) &= \frac{\tilde{x}_{i}(t_{n})}{1 + \Delta t \mu(t_{n})}.
+\end{align*}
+We write $ \mu(t) $ now as an order parameter, which tells us that the system is uncapped at $ \mu(t_{n}) = 0 $ and has been capped otherwise -- the magnitude of $ \mu(t_{n}) $ tells us how much.
+
 \end{document}
 

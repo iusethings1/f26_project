@@ -1,5 +1,5 @@
 # Fdb version 4
-["pdflatex"] 1797025743.55988 "paper_temp.tex" "paper_temp.pdf" "paper_temp" 1797025744.01522 0
+["pdflatex"] 1797028582.97379 "paper_temp.tex" "paper_temp.pdf" "paper_temp" 1797028583.56291 0
   "/etc/texmf/web2c/texmf.cnf" 1760123354.0885 475 c0e671620eb5563b2130f56340a5fde8 ""
   "/usr/share/texlive/texmf-dist/fonts/enc/dvips/base/8r.enc" 1165713224 4850 80dc9bab7f31fb78a000ccfed0e27cab ""
   "/usr/share/texlive/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
@@ -78,8 +78,8 @@
   "/usr/share/texmf/web2c/texmf.cnf" 1707919699 40399 f2c302f7d2af602abb742093540a5834 ""
   "/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map" 1760124022.77677 5472669 54eaf61a88b6b7896ebd0dac973cb29c ""
   "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1760124148 8212752 d508c4afa6d2b9da3d2a1859db7ee347 ""
-  "paper_temp.aux" 1797025743.97467 1075 6b6be0e84921299c7d04e113bb68ddfd "pdflatex"
-  "paper_temp.tex" 1797025743.53969 21305 c2d9b1d203cc70584624799e98c50703 ""
+  "paper_temp.aux" 1797028583.50482 1075 6b6be0e84921299c7d04e113bb68ddfd "pdflatex"
+  "paper_temp.tex" 1797028581.27764 21755 35c263c89f1b93ff0652e72b03ece3ad ""
   "sine_N64_p1-3_g1.5_gamma0.9_linear.png" 1794590055.06601 121066 714887ff77fb6a26a8820ee415e10fcf ""
   (generated)
   "paper_temp.aux"

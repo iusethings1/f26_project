@@ -8,12 +8,14 @@ The grid comes from scripts/sweep_sine.py (single source of truth), and the setu
 matches the simulations: Euler grid t = 0, dt, ..., T (n_T = T/dt + 1), x(0) = x0
 for every neuron, readout loss only on t > 0, cap radius d, gamma = 0 run at
 --gamma0-eps. Each point is solved by Newton-Krylov inside the active-set loop
-(solvers.ActiveSetSolver). At beta <= 1 the first solve starts cold from the beta -> 0
+(solvers.ActiveSetSolver), with exact dense Newton steps (solvers.DenseNewtonSolver). At beta <= 1 the first solve starts cold from the beta -> 0
 solution; at beta > 1 the first solve is a beta-continuation: warm-started solves along a
 geometric beta ladder from 1e-3 up to --beta, starting from the beta -> 0 solution (cold
 Newton at beta = 2000 usually fails). If that fails, the fallbacks are tried in order
 until one succeeds:
-  0. cold Newton (only when the first solve was the beta-continuation);
+  0. (only when the first solve was the beta-continuation) "boundary": Newton from C = d^2 I with
+     the cap active at every t > 0 (reaches the active branch when the beta -> 0 activity decays),
+     then cold Newton from the beta -> 0 solution;
   1. gamma-continuation: warm-started Newton solves from the last good gamma of the
      same g row up to the target in steps <= --gamma-step (gamma runs upward in a row);
   2. g-continuation: the same from the last good g at this gamma, steps <= --g-step;
@@ -40,7 +42,7 @@ import torch
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 
-from fixed_point_sol import ActiveSetSolver, AndersonSolver, DMFTProblem, NewtonKrylovSolver
+from fixed_point_sol import ActiveSetSolver, AndersonSolver, DenseNewtonSolver, DMFTProblem
 from pbody_rnn.tasks import sine_wave_target
 from sweep_sine import G_VALUES, GAMMA_VALUES
 
@@ -103,16 +105,25 @@ def continuation(g, gamma, start, a, along="gamma"):
     Returns (problem, state, info) of the last solve; n_iter and wall time are summed over steps."""
     v0, s = start
     v1, step = (gamma, a.gamma_step) if along == "gamma" else (g, a.g_step)
-    n_steps = max(1, math.ceil((v1 - v0) / step - 1e-9))
+    n_steps = max(1, math.ceil(abs(v1 - v0) / step - 1e-9))     # abs: g-down continuation runs downward
     n_iter = wall = 0
     for k in range(1, n_steps + 1):
         v = v0 + (v1 - v0) * k / n_steps
         P = make_problem(g, v, a) if along == "gamma" else make_problem(v, gamma, a)
-        s, info = ActiveSetSolver(NewtonKrylovSolver(tol=a.tol, max_iter=a.max_iter, verbose_every=0)).solve(P, s)
+        s, info = ActiveSetSolver(DenseNewtonSolver(tol=a.tol, max_iter=a.max_iter, verbose_every=0)).solve(P, s)
         n_iter, wall = n_iter + info["n_iter"], wall + info["wall_time_s"]
         if not is_good(s, info):
             break
     info["n_iter"], info["wall_time_s"] = n_iter, wall
+    return P, s, info
+
+
+def boundary_solve(g, gamma, a):
+    """Solve from DMFTProblem.boundary_state() (C = d^2 I, cap active at every t > 0)."""
+    P = make_problem(g, gamma, a)
+    s0 = P.boundary_state()
+    s, info = ActiveSetSolver(DenseNewtonSolver(tol=a.tol, max_iter=a.max_iter, verbose_every=0)).solve(
+        P, s0, active0=P.active)
     return P, s, info
 
 
@@ -127,7 +138,7 @@ def beta_continuation(g, gamma, a, beta0=1e-3):
     while b < a.beta and ratio > 1.01:
         b_try = min(a.beta, b * ratio)
         P_try = at(b_try)
-        s_try, info = ActiveSetSolver(NewtonKrylovSolver(tol=a.tol, max_iter=a.max_iter, verbose_every=0)).solve(P_try, s)
+        s_try, info = ActiveSetSolver(DenseNewtonSolver(tol=a.tol, max_iter=a.max_iter, verbose_every=0)).solve(P_try, s)
         n_iter, wall = n_iter + info["n_iter"], wall + info["wall_time_s"]
         if is_good(s_try, info):
             P, s, b, ratio = P_try, s_try, b_try, min(ratio * 1.5, 4.0)
@@ -158,10 +169,11 @@ def main():
             if a.beta > 1:
                 P, s, info = beta_continuation(g, gamma, a)
                 method = "beta-continuation"
-                fallbacks = [("cold", lambda: (lambda Pc: (Pc,) + ActiveSetSolver(NewtonKrylovSolver(
-                    tol=a.tol, max_iter=a.max_iter, verbose_every=0)).solve(Pc))(make_problem(g, gamma, a)))]
+                fallbacks = [("boundary", lambda: boundary_solve(g, gamma, a)),
+                             ("cold", lambda: (lambda Pc: (Pc,) + ActiveSetSolver(DenseNewtonSolver(
+                                 tol=a.tol, max_iter=a.max_iter, verbose_every=0)).solve(Pc))(make_problem(g, gamma, a)))]
             else:
-                s, info = ActiveSetSolver(NewtonKrylovSolver(tol=a.tol, max_iter=a.max_iter, verbose_every=0)).solve(P)
+                s, info = ActiveSetSolver(DenseNewtonSolver(tol=a.tol, max_iter=a.max_iter, verbose_every=0)).solve(P)
                 method = "cold"
                 fallbacks = []
             if g in last_ok and last_ok[g][0] < gamma:

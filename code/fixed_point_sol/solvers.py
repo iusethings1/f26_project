@@ -173,6 +173,36 @@ class NewtonKrylovSolver(FixedPointSolver):
         return z + t * dz
 
 
+class DenseNewtonSolver(FixedPointSolver):
+    """Exact Newton on R(z) = F(z) - z = 0: the full Jacobian dF/dz from forward-mode autograd
+    (torch.func.jacfwd), a dense solve, and the same backtracking line search as
+    NewtonKrylovSolver. For n_T ~ 21 (z has ~900 entries) this is much faster per iteration
+    than Newton-Krylov and converges quadratically where Newton-Krylov's inexact steps stall."""
+
+    def __init__(self, max_backtracks=12, **kw):
+        super().__init__(**kw)
+        self.max_backtracks = max_backtracks
+
+    def reset(self):
+        self.stats = {"backtracks_total": 0, "invalid_trials_total": 0}
+
+    def step(self, z, f):
+        J = torch.func.jacfwd(self.F)(z) - torch.eye(z.numel(), device=z.device, dtype=z.dtype)
+        dz = torch.linalg.solve(J, -f)
+        r0, t = f.norm(), 1.0
+        for _ in range(self.max_backtracks):
+            z_try = z + t * dz
+            if self.valid(z_try):
+                r = (self.F(z_try) - z_try).norm()
+                if torch.isfinite(r) and r <= (1 - 1e-4 * t) * r0:
+                    break
+            else:
+                self.stats["invalid_trials_total"] += 1
+            t *= 0.5
+            self.stats["backtracks_total"] += 1
+        return z + t * dz
+
+
 class ActiveSetSolver:
     """Primal-dual active-set loop around an inner solver (same solve(problem, state0) interface).
 
@@ -181,16 +211,17 @@ class ActiveSetSolver:
     C(t_n, t_n) > d^2 join it (the cap is violated), and the inner solve is repeated until
     nothing changes. A time that flips back and forth has no stationary point on either piece of
     the domain; it is made a corner (mu = 0 and C(t_n, t_n) = d^2, see problem.py) and stays one.
-    The starting set is mu > 0 of state0 (default: problem.initial_state(), the beta -> 0 solution).
+    The starting set is active0 if given, else mu > 0 of state0 (default state0:
+    problem.initial_state(), the beta -> 0 solution).
     info["corner_times"] lists the corner indices.
     """
 
     def __init__(self, inner, max_outer=30, cap_tol=1e-9):
         self.inner, self.max_outer, self.cap_tol = inner, max_outer, cap_tol
 
-    def solve(self, problem, state0=None):
+    def solve(self, problem, state0=None, active0=None):
         s = state0 if state0 is not None else problem.initial_state()
-        problem.active = s.mu > 0
+        problem.active = s.mu > 0 if active0 is None else active0.clone()
         problem.corner = torch.zeros_like(problem.active)
         flips = torch.zeros(problem.n_T, dtype=torch.long, device=problem.device)
         n_outer, n_iter, wall = 0, 0, 0.0

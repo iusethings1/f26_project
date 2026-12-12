@@ -1,0 +1,9 @@
+index,p,g,gamma_req,gamma_eff,method,status,n_iter,residual,action,cap_active_times,max_Ctt,C_TT,min_eig_C,check,wall_time_s,device
+0,5,1.1,2.0,2.0,manual-continuation,converged,122,9.506e-11,-6.573963,10,1.0000,1.0000,2.566e-02,0,4.52,cpu
+1,5,1.1,3.0,3.0,manual-continuation,converged,388,2.175e-15,-12.258459,19,1.0000,1.0000,1.017e-02,0,15.22,cpu
+2,5,1.5,2.0,2.0,manual-continuation,converged,41,6.645e-16,-6.940974,19,1.0000,1.0000,4.702e-02,0,1.48,cpu
+3,5,1.5,3.0,3.0,manual-continuation,converged,182,2.785e-12,-12.712770,20,1.0000,1.0000,1.850e-02,0,6.29,cpu
+4,5,2.0,2.0,2.0,beta-continuation,converged,285,1.982e-14,-7.406471,20,1.0000,1.0000,5.957e-02,0,14.09,cpu
+5,5,2.0,3.0,3.0,beta-continuation,converged,717,1.762e-15,-13.179464,20,1.0000,1.0000,2.453e-02,0,40.72,cpu
+6,5,3.0,2.0,2.0,beta-continuation,continuation_stalled,2643,7.430e-04,-6.826626,20,1.0000,1.0000,2.981e-01,1,122.12,cpu
+7,5,3.0,3.0,3.0,beta-continuation,continuation_stalled,2633,3.775e-03,-9.269293,20,1.0000,1.0000,3.205e-01,1,122.40,cpu
